@@ -1,0 +1,47 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.3, 1.5, .55, 1)",
+        "createdAt": "2026-12-09T08:42:19.183Z",
+        "reason": "user asked for the animation in their screen recording, which shows the liquid-glass lens springing past its target and settling"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.3, 1.4, .5, 1)",
+        "createdAt": "2026-12-09T08:42:19.448Z",
+        "reason": "user asked for the animation in their screen recording, which shows the liquid-glass lens springing past its target and settling"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.3, 1.6, .5, 1)",
+        "createdAt": "2026-12-09T08:42:19.739Z",
+        "reason": "user asked for the animation in their screen recording, which shows the liquid-glass lens springing past its target and settling"
+      },
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          "components/GlassTabs.tsx"
+        ],
+        "createdAt": "2026-12-09T08:42:20.034Z",
+        "reason": "the sliding pill is absolutely positioned and pointer-events none, so animating its width reflows only itself; scaleX would squash its rounded ends and the lens refraction"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.3, 1.12, .5, 1)",
+        "createdAt": "2026-12-09T08:42:38.499Z",
+        "reason": "user asked for the springy lens from their screen recording, then asked to reduce the bounce; this is the reduced overshoot"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.3, 1.08, .5, 1)",
+        "createdAt": "2026-12-09T08:42:38.757Z",
+        "reason": "user asked for the springy lens from their screen recording, then asked to reduce the bounce; this is the reduced overshoot"
+      }
+    ]
+  }
+}

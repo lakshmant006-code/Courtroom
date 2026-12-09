@@ -1,0 +1,2190 @@
+{
+  "schema_version": "1.0.0",
+  "title": "United States Business Law Learning and Scenario Library",
+  "description": "A nationwide source registry and generation specification for business-law research, fictional practice scenarios, flowcharts, and learning modules. Designed for audiences ranging from founders and law students to business litigators and in-house counsel.",
+  "last_verified": "2026-10-17",
+  "coverage": {
+    "country": "United States",
+    "layers": [
+      "federal",
+      "state",
+      "District of Columbia",
+      "territorial",
+      "local"
+    ],
+    "states": [
+      "AL",
+      "AK",
+      "AZ",
+      "AR",
+      "CA",
+      "CO",
+      "CT",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "ID",
+      "IL",
+      "IN",
+      "IA",
+      "KS",
+      "KY",
+      "LA",
+      "ME",
+      "MD",
+      "MA",
+      "MI",
+      "MN",
+      "MS",
+      "MO",
+      "MT",
+      "NE",
+      "NV",
+      "NH",
+      "NJ",
+      "NM",
+      "NY",
+      "NC",
+      "ND",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VT",
+      "VA",
+      "WA",
+      "WV",
+      "WI",
+      "WY",
+      "DC"
+    ],
+    "practice_areas": [
+      "business formation and governance",
+      "contracts",
+      "agency and partnership",
+      "commercial transactions and UCC",
+      "employment",
+      "intellectual property",
+      "privacy and cybersecurity",
+      "consumer protection and advertising",
+      "securities and fundraising",
+      "antitrust",
+      "tax basics",
+      "bankruptcy and restructuring",
+      "franchising",
+      "accessibility",
+      "government contracting",
+      "small-business lending",
+      "business litigation",
+      "legal research and writing"
+    ]
+  },
+  "important_notice": [
+    "Educational and research use only; this library does not provide legal advice or create an attorney-client relationship.",
+    "Every generated answer must identify jurisdiction and an as-of date, retrieve the controlling primary authority, and expose its citations to the learner.",
+    "Never invent a case, quotation, holding, statute, regulation, docket, citation, or effective date.",
+    "A human lawyer must verify currency, amendments, local rules, precedential status, and negative treatment before professional reliance.",
+    "Do not treat proposed bills, agency guidance, summaries, model acts, restatements, or secondary sources as binding law.",
+    "Do not ingest copyrighted annotations, headnotes, editorial enhancements, proprietary citators, or restricted database content without permission.",
+    "Use fictional people and companies in scenarios. Remove personal and confidential information from court records before training, indexing, or display."
+  ],
+  "rights_legend": {
+    "primary_government_text": "Official government legal text; often public domain as a U.S. government work, but confirm site terms, third-party content, state rules, and database restrictions.",
+    "open_license": "Reusable only under the stated license, attribution, share-alike, and commercial-use conditions.",
+    "link_only": "May be linked and searched; do not bulk copy, redistribute, fine-tune on, or create derivatives without a separate rights review.",
+    "license_review_required": "Terms or rights vary by item, jurisdiction, dataset, or intended use; obtain legal/licensing review before ingestion.",
+    "noncommercial_only": "Do not ingest or adapt for a commercial app without permission; linking may still be appropriate."
+  },
+  "source_library": [
+    {
+      "id": "us_code_official",
+      "name": "United States Code — Office of the Law Revision Counsel",
+      "category": "federal_statutes",
+      "url": "https://uscode.house.gov/download.html",
+      "formats": [
+        "XML",
+        "XHTML",
+        "PDF",
+        "plain text"
+      ],
+      "use": "Current consolidated federal statutes and bulk downloads.",
+      "authority": "official primary law",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_source_attribution_and_version_date"
+    },
+    {
+      "id": "uslm_schema",
+      "name": "U.S. Legislative Markup (USLM)",
+      "category": "legal_data_standard",
+      "url": "https://xml.house.gov/",
+      "formats": [
+        "XML schema",
+        "documentation"
+      ],
+      "use": "Parse and normalize federal legislative XML.",
+      "authority": "official technical standard",
+      "rights": "primary_government_text",
+      "ingestion": "approved"
+    },
+    {
+      "id": "govinfo",
+      "name": "GovInfo",
+      "category": "federal_primary_law",
+      "url": "https://www.govinfo.gov/",
+      "formats": [
+        "HTML",
+        "PDF",
+        "XML",
+        "text",
+        "bulk data",
+        "API"
+      ],
+      "use": "Authenticated federal publications including statutes, regulations, court opinions, bills, reports, and the Congressional Record.",
+      "authority": "official primary source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_package_metadata"
+    },
+    {
+      "id": "ecfr_api",
+      "name": "Electronic Code of Federal Regulations API",
+      "category": "federal_regulations",
+      "url": "https://www.ecfr.gov/developers/documentation/api/v1",
+      "formats": [
+        "REST API",
+        "JSON",
+        "XML"
+      ],
+      "use": "Current, historical, and structural federal regulation data.",
+      "authority": "official primary source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_date_and_title_part_metadata"
+    },
+    {
+      "id": "ecfr_bulk",
+      "name": "eCFR Bulk Data",
+      "category": "federal_regulations",
+      "url": "https://www.govinfo.gov/bulkdata/xml/ECFR",
+      "formats": [
+        "XML bulk data"
+      ],
+      "use": "Bulk federal regulation corpus for retrieval and change tracking.",
+      "authority": "official primary source",
+      "rights": "primary_government_text",
+      "ingestion": "approved"
+    },
+    {
+      "id": "federal_register",
+      "name": "Federal Register Developer Resources",
+      "category": "rulemaking",
+      "url": "https://www.federalregister.gov/reader-aids/developer-resources",
+      "formats": [
+        "API",
+        "JSON",
+        "bulk XML"
+      ],
+      "use": "Proposed and final rules, notices, presidential documents, and rulemaking timelines.",
+      "authority": "official publication",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_document_status"
+    },
+    {
+      "id": "regulations_gov",
+      "name": "Regulations.gov",
+      "category": "rulemaking_dockets",
+      "url": "https://www.regulations.gov/",
+      "formats": [
+        "web",
+        "API",
+        "attachments"
+      ],
+      "use": "Agency rulemaking dockets, comments, and supporting material.",
+      "authority": "official portal",
+      "rights": "license_review_required",
+      "ingestion": "metadata_and_government_documents_only_after_screening"
+    },
+    {
+      "id": "supreme_court_opinions",
+      "name": "Supreme Court of the United States — Opinions and Case Documents",
+      "category": "case_law",
+      "url": "https://www.supremecourt.gov/opinions/opinions.aspx",
+      "formats": [
+        "PDF"
+      ],
+      "use": "Official slip opinions and term materials.",
+      "authority": "official primary source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_term_and_status"
+    },
+    {
+      "id": "scotus_oral_arguments",
+      "name": "Supreme Court Oral Arguments",
+      "category": "advocacy_training",
+      "url": "https://www.supremecourt.gov/oral_arguments/argument_transcript.aspx",
+      "formats": [
+        "PDF transcripts",
+        "audio"
+      ],
+      "use": "Advocacy, questioning, and issue-framing examples.",
+      "authority": "official source",
+      "rights": "primary_government_text",
+      "ingestion": "approved"
+    },
+    {
+      "id": "uscourts_opinions",
+      "name": "GovInfo United States Courts Opinions",
+      "category": "case_law",
+      "url": "https://www.govinfo.gov/app/collection/USCOURTS/",
+      "formats": [
+        "PDF",
+        "text",
+        "metadata",
+        "bulk packages"
+      ],
+      "use": "Selected federal appellate, district, and bankruptcy court opinions.",
+      "authority": "official repository",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_court_and_precedential_status"
+    },
+    {
+      "id": "courtlistener",
+      "name": "CourtListener and RECAP",
+      "category": "case_law_and_dockets",
+      "url": "https://www.courtlistener.com/",
+      "bulk_url": "https://wiki.free.law/c/courtlistener/help/api/bulk-data/bulk-legal-data",
+      "formats": [
+        "search",
+        "API",
+        "bulk data"
+      ],
+      "use": "Broad case-law search, dockets, oral arguments, judges, and PACER-derived RECAP documents.",
+      "authority": "nonprofit aggregator",
+      "rights": "license_review_required",
+      "ingestion": "verify_dataset_terms_and_redact_personal_data"
+    },
+    {
+      "id": "caselaw_access_project",
+      "name": "Caselaw Access Project",
+      "category": "historical_case_law",
+      "url": "https://case.law/",
+      "formats": [
+        "API",
+        "bulk data",
+        "search"
+      ],
+      "use": "Historical U.S. published case law; useful for doctrine history and teaching corpora.",
+      "authority": "Harvard Law School Library project",
+      "rights": "license_review_required",
+      "ingestion": "verify_current_access_and_use_terms"
+    },
+    {
+      "id": "fjc_idb",
+      "name": "Federal Judicial Center Integrated Database",
+      "category": "litigation_data",
+      "url": "https://www.fjc.gov/research/idb",
+      "formats": [
+        "datasets",
+        "codebooks"
+      ],
+      "use": "Statistical federal civil, criminal, bankruptcy, and appellate case data for empirical exercises.",
+      "authority": "official judiciary research source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_after_privacy_review"
+    },
+    {
+      "id": "federal_rules",
+      "name": "U.S. Courts — Current Rules of Practice and Procedure",
+      "category": "procedure",
+      "url": "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure",
+      "formats": [
+        "HTML",
+        "PDF"
+      ],
+      "use": "Current federal civil, appellate, evidence, bankruptcy, and other procedural rules.",
+      "authority": "official primary source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_effective_date"
+    },
+    {
+      "id": "state_law_loc",
+      "name": "Library of Congress — Guide to Law Online: States and Territories",
+      "category": "state_law_router",
+      "url": "https://www.loc.gov/research-centers/law-library-of-congress/researcher-resources/guide-to-law-online/states-and-territories/",
+      "formats": [
+        "curated links"
+      ],
+      "use": "Route users to official constitutions, codes, regulations, courts, and legal materials for every state and territory.",
+      "authority": "official federal library guide",
+      "rights": "link_only",
+      "ingestion": "links_and_metadata_only"
+    },
+    {
+      "id": "usa_state_governments",
+      "name": "USA.gov State Government Directory",
+      "category": "state_and_local_router",
+      "url": "https://www.usa.gov/state-governments",
+      "formats": [
+        "directory"
+      ],
+      "use": "Official state government portals and agency discovery.",
+      "authority": "official federal directory",
+      "rights": "link_only",
+      "ingestion": "links_and_metadata_only"
+    },
+    {
+      "id": "irs_state_sites",
+      "name": "IRS State Government Websites",
+      "category": "state_tax_and_registration_router",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/state-government-websites",
+      "formats": [
+        "directory"
+      ],
+      "use": "Find state tax, registration, labor, and business portals.",
+      "authority": "official federal directory",
+      "rights": "link_only",
+      "ingestion": "links_and_metadata_only"
+    },
+    {
+      "id": "cornell_state_law",
+      "name": "Cornell Legal Information Institute — State Legal Materials",
+      "category": "state_law_router",
+      "url": "https://www.law.cornell.edu/states",
+      "formats": [
+        "directory",
+        "reference"
+      ],
+      "use": "Convenient state-by-state legal research starting point; follow through to official sources.",
+      "authority": "academic secondary source",
+      "rights": "link_only",
+      "ingestion": "do_not_bulk_copy_without_permission"
+    },
+    {
+      "id": "ncsl_bill_tracking",
+      "name": "National Conference of State Legislatures — Bill Tracking and 50-State Resources",
+      "category": "state_legislation",
+      "url": "https://www.ncsl.org/about-state-legislatures/bill-tracking-and-search-tools",
+      "formats": [
+        "search tools",
+        "topic trackers"
+      ],
+      "use": "Track bills and compare policy across states; member access may be required for some tools.",
+      "authority": "nonpartisan state-legislature organization",
+      "rights": "link_only",
+      "ingestion": "links_and_metadata_only"
+    },
+    {
+      "id": "uniform_law_ucc",
+      "name": "Uniform Law Commission — Uniform Commercial Code",
+      "category": "commercial_law",
+      "url": "https://www.uniformlaws.org/acts/ucc",
+      "formats": [
+        "model acts",
+        "amendments",
+        "supporting material"
+      ],
+      "use": "Research model UCC language and revision history, then compare the enacted law in the selected state.",
+      "authority": "model law, not binding until enacted",
+      "rights": "link_only",
+      "ingestion": "no_bulk_copy_of_official_comments_or_restricted_text"
+    },
+    {
+      "id": "sba_business_guide",
+      "name": "U.S. Small Business Administration — Business Guide",
+      "category": "business_lifecycle",
+      "url": "https://www.sba.gov/business-guide",
+      "formats": [
+        "guides",
+        "checklists"
+      ],
+      "use": "Planning, launching, managing, and growing a U.S. business.",
+      "authority": "official agency guidance",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_guidance_label"
+    },
+    {
+      "id": "irs_business",
+      "name": "IRS — Businesses and Self-Employed",
+      "category": "federal_tax",
+      "url": "https://www.irs.gov/businesses",
+      "formats": [
+        "guides",
+        "forms",
+        "instructions",
+        "publications"
+      ],
+      "use": "Federal tax registration, filing, worker classification, and business tax topics.",
+      "authority": "official agency source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_tax_year"
+    },
+    {
+      "id": "sec_small_business",
+      "name": "SEC Resources for Small Businesses",
+      "category": "securities_and_fundraising",
+      "url": "https://www.sec.gov/resources-small-businesses",
+      "formats": [
+        "guides",
+        "exempt-offering resources",
+        "compliance material"
+      ],
+      "use": "Capital-raising pathways and federal securities-law education.",
+      "authority": "official agency guidance",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_guidance_label"
+    },
+    {
+      "id": "sec_edgar_api",
+      "name": "SEC EDGAR APIs and Bulk Data",
+      "category": "company_filings",
+      "url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+      "formats": [
+        "JSON API",
+        "bulk ZIP",
+        "filings"
+      ],
+      "use": "Company submissions and XBRL financial facts for transaction and disclosure exercises.",
+      "authority": "official filing repository",
+      "rights": "license_review_required",
+      "ingestion": "respect_sec_fair_access_and_third_party_filing_rights"
+    },
+    {
+      "id": "ftc_business_guidance",
+      "name": "Federal Trade Commission — Business Guidance",
+      "category": "consumer_protection_and_advertising",
+      "url": "https://www.ftc.gov/business-guidance",
+      "formats": [
+        "guides",
+        "cases",
+        "rules",
+        "compliance resources"
+      ],
+      "use": "Advertising, endorsements, privacy, data security, competition, franchises, and consumer protection.",
+      "authority": "official agency source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_document_type"
+    },
+    {
+      "id": "ftc_franchise",
+      "name": "FTC Franchise Rule Compliance Guide",
+      "category": "franchising",
+      "url": "https://www.ftc.gov/business-guidance/resources/franchise-rule-compliance-guide",
+      "formats": [
+        "guide"
+      ],
+      "use": "Federal franchise disclosure compliance learning.",
+      "authority": "official agency guidance",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_guidance_label"
+    },
+    {
+      "id": "doj_antitrust",
+      "name": "U.S. Department of Justice Antitrust Division — Guidelines and Policy Statements",
+      "category": "antitrust",
+      "url": "https://www.justice.gov/atr/guidelines-and-policy-statements-0",
+      "formats": [
+        "guidelines",
+        "policy statements",
+        "cases"
+      ],
+      "use": "Merger, competition, enforcement, and business-review research.",
+      "authority": "official agency source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_status_and_date"
+    },
+    {
+      "id": "eeoc_small_business",
+      "name": "EEOC Small Business Resource Center",
+      "category": "employment",
+      "url": "https://www.eeoc.gov/employers/small-business",
+      "formats": [
+        "guides",
+        "FAQs",
+        "training"
+      ],
+      "use": "Federal employment-discrimination duties and workplace scenarios.",
+      "authority": "official agency guidance",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_guidance_label"
+    },
+    {
+      "id": "dol_elaws",
+      "name": "U.S. Department of Labor — elaws Advisors",
+      "category": "employment",
+      "url": "https://webapps.dol.gov/elaws/",
+      "formats": [
+        "interactive advisors",
+        "guidance"
+      ],
+      "use": "Wage-hour, leave, benefits, workplace, and contractor compliance issue spotting.",
+      "authority": "official agency guidance",
+      "rights": "primary_government_text",
+      "ingestion": "link_or_quote_with_guidance_label"
+    },
+    {
+      "id": "osha_small_business",
+      "name": "OSHA Small Business Resources",
+      "category": "workplace_safety",
+      "url": "https://www.osha.gov/smallbusiness",
+      "formats": [
+        "handbooks",
+        "consultation resources",
+        "standards links"
+      ],
+      "use": "Safety compliance and workplace incident scenarios.",
+      "authority": "official agency source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_standard_version"
+    },
+    {
+      "id": "ada_web_guidance",
+      "name": "Department of Justice — Guidance on Web Accessibility and the ADA",
+      "category": "accessibility",
+      "url": "https://www.ada.gov/resources/web-guidance/",
+      "formats": [
+        "guidance"
+      ],
+      "use": "Teach digital accessibility risk and remediation for businesses.",
+      "authority": "official agency guidance",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_guidance_label"
+    },
+    {
+      "id": "wcag",
+      "name": "W3C Web Content Accessibility Guidelines",
+      "category": "accessibility_standard",
+      "url": "https://www.w3.org/WAI/standards-guidelines/wcag/",
+      "formats": [
+        "standard",
+        "techniques",
+        "quick reference"
+      ],
+      "use": "Technical accessibility criteria; distinguish technical conformance from legal compliance.",
+      "authority": "technical standard",
+      "rights": "license_review_required",
+      "ingestion": "link_and_cite_under_w3c_terms"
+    },
+    {
+      "id": "uspto_trademark",
+      "name": "USPTO Trademark Search and Guidance",
+      "category": "intellectual_property",
+      "url": "https://www.uspto.gov/trademarks/search",
+      "formats": [
+        "search",
+        "guides",
+        "filing system"
+      ],
+      "use": "Trademark clearance issue spotting and federal registration workflow.",
+      "authority": "official agency source",
+      "rights": "license_review_required",
+      "ingestion": "metadata_and_government_guidance; review_mark_content_rights"
+    },
+    {
+      "id": "uspto_patents",
+      "name": "USPTO Patent Public Search",
+      "category": "intellectual_property",
+      "url": "https://ppubs.uspto.gov/pubwebapp/",
+      "formats": [
+        "search",
+        "patent documents"
+      ],
+      "use": "Prior-art and patent-document research exercises.",
+      "authority": "official agency source",
+      "rights": "license_review_required",
+      "ingestion": "review_embedded_drawings_and_third_party_content"
+    },
+    {
+      "id": "copyright_office",
+      "name": "U.S. Copyright Office",
+      "category": "intellectual_property",
+      "url": "https://www.copyright.gov/",
+      "formats": [
+        "law",
+        "regulations",
+        "circulars",
+        "registration records"
+      ],
+      "use": "Copyright law, registration, recordation, and policy research.",
+      "authority": "official agency source",
+      "rights": "license_review_required",
+      "ingestion": "government_text_only; do_not_copy_deposited_works"
+    },
+    {
+      "id": "nist_small_business_cyber",
+      "name": "NIST Small Business Cybersecurity Corner",
+      "category": "privacy_and_cybersecurity",
+      "url": "https://www.nist.gov/itl/smallbusinesscyber",
+      "formats": [
+        "frameworks",
+        "guides",
+        "training"
+      ],
+      "use": "Cyber-risk controls, incident scenarios, and governance modules.",
+      "authority": "official technical guidance",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_version"
+    },
+    {
+      "id": "cfpb_compliance",
+      "name": "Consumer Financial Protection Bureau — Compliance Resources",
+      "category": "financial_services",
+      "url": "https://www.consumerfinance.gov/compliance/compliance-resources/",
+      "formats": [
+        "small-entity guides",
+        "FAQs",
+        "rules",
+        "forms"
+      ],
+      "use": "Consumer finance and small-business lending compliance modules.",
+      "authority": "official agency source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_rule_status_and_date"
+    },
+    {
+      "id": "bankruptcy_rules",
+      "name": "U.S. Courts — Federal Rules of Bankruptcy Procedure",
+      "category": "bankruptcy",
+      "url": "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-bankruptcy-procedure",
+      "formats": [
+        "HTML",
+        "PDF"
+      ],
+      "use": "Current federal bankruptcy procedure and restructuring exercises.",
+      "authority": "official primary source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_effective_date"
+    },
+    {
+      "id": "sam_entity",
+      "name": "SAM.gov Entity Registration and Contract Opportunities",
+      "category": "government_contracting",
+      "url": "https://sam.gov/content/entity-registration",
+      "formats": [
+        "registration",
+        "search",
+        "guidance"
+      ],
+      "use": "Federal contractor registration and procurement pathway.",
+      "authority": "official government portal",
+      "rights": "license_review_required",
+      "ingestion": "guidance_and_public_metadata_only"
+    },
+    {
+      "id": "far",
+      "name": "Federal Acquisition Regulation",
+      "category": "government_contracting",
+      "url": "https://www.acquisition.gov/browse/index/far",
+      "formats": [
+        "HTML",
+        "DITA",
+        "PDF",
+        "Word",
+        "EPUB"
+      ],
+      "use": "Primary federal acquisition rules and contract-clause exercises.",
+      "authority": "official primary source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_fac_number_and_effective_date"
+    },
+    {
+      "id": "ofac_sanctions",
+      "name": "Treasury OFAC Sanctions Programs and Information",
+      "category": "international_trade_and_sanctions",
+      "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
+      "formats": [
+        "program pages",
+        "lists",
+        "guidance"
+      ],
+      "use": "Sanctions screening and cross-border transaction issue spotting.",
+      "authority": "official agency source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_freshness_check"
+    },
+    {
+      "id": "bis_export",
+      "name": "Bureau of Industry and Security — Export Administration Regulations",
+      "category": "international_trade_and_export_controls",
+      "url": "https://www.bis.gov/regulations/ear",
+      "formats": [
+        "regulations",
+        "guidance",
+        "classification tools"
+      ],
+      "use": "Export-control classification and licensing exercises.",
+      "authority": "official agency source",
+      "rights": "primary_government_text",
+      "ingestion": "approved_with_freshness_check"
+    }
+  ],
+  "open_textbook_library": [
+    {
+      "id": "cali_catalog",
+      "title": "CALI eLangdell Lawbooks Catalog",
+      "url": "https://www.cali.org/the-elangdell-bookstore",
+      "topics": [
+        "contracts",
+        "civil procedure",
+        "evidence",
+        "legal research",
+        "legal writing",
+        "property",
+        "constitutional law",
+        "tax ethics"
+      ],
+      "formats": [
+        "HTML",
+        "PDF",
+        "EPUB",
+        "DOCX where offered"
+      ],
+      "license": "Varies by book; commonly CC BY-SA or CC BY-NC-SA",
+      "commercial_ai_use": "item_by_item_review_required",
+      "notes": "Check the notices/permissions page and third-party excerpts for every title."
+    },
+    {
+      "id": "cali_contracts",
+      "title": "Contracts: Doctrine, Theory and Practice",
+      "url": "https://verkerkecontractsone.lawbooks.cali.org/",
+      "topics": [
+        "contract formation",
+        "consideration",
+        "defenses",
+        "breach",
+        "remedies"
+      ],
+      "formats": [
+        "HTML",
+        "download formats offered by CALI"
+      ],
+      "license": "CC BY-SA 4.0 except where otherwise noted",
+      "commercial_ai_use": "allowed_if_license_and_attribution_requirements_are_met",
+      "notes": "Review embedded third-party material and preserve share-alike obligations."
+    },
+    {
+      "id": "cali_sources_american_law",
+      "title": "Sources of American Law: An Introduction to Legal Research",
+      "url": "https://sourcesofamericanlaw.lawbooks.cali.org/",
+      "topics": [
+        "primary sources",
+        "secondary sources",
+        "citations",
+        "electronic research"
+      ],
+      "formats": [
+        "HTML",
+        "download formats offered by CALI"
+      ],
+      "license": "CC BY-SA 4.0 except where otherwise noted",
+      "commercial_ai_use": "allowed_if_license_and_attribution_requirements_are_met"
+    },
+    {
+      "id": "cali_evidence",
+      "title": "Federal Rules of Evidence — CALI Open Textbook",
+      "url": "https://federalrulesofevidence.lawbooks.cali.org/",
+      "topics": [
+        "evidence",
+        "trial advocacy"
+      ],
+      "formats": [
+        "HTML",
+        "PDF",
+        "EPUB",
+        "DOCX where offered"
+      ],
+      "license": "CC BY-SA; verify item page",
+      "commercial_ai_use": "allowed_if_license_requirements_are_met",
+      "notes": "Teaching text may be dated; retrieve current rules from U.S. Courts."
+    },
+    {
+      "id": "cali_legal_argumentation",
+      "title": "Legal Argumentation",
+      "url": "https://www.cali.org/books/legal-argumentation",
+      "topics": [
+        "legal analysis",
+        "argument structure",
+        "advocacy"
+      ],
+      "formats": [
+        "PDF and formats offered by CALI"
+      ],
+      "license": "Verify title-specific Creative Commons notice",
+      "commercial_ai_use": "license_review_required"
+    },
+    {
+      "id": "cali_law_school_success",
+      "title": "Law School Materials for Success",
+      "url": "https://fineslawschoolmaterials.lawbooks.cali.org/",
+      "topics": [
+        "case reading",
+        "briefing",
+        "outlining",
+        "exam skills"
+      ],
+      "formats": [
+        "HTML",
+        "PDF",
+        "podcasts"
+      ],
+      "license": "Verify title and media licenses",
+      "commercial_ai_use": "license_review_required"
+    },
+    {
+      "id": "h2o_open_casebooks",
+      "title": "Harvard H2O Open Casebooks",
+      "url": "https://opencasebook.org/",
+      "topics": [
+        "business associations",
+        "contracts",
+        "corporations",
+        "securities",
+        "intellectual property",
+        "civil procedure",
+        "many other law-school subjects"
+      ],
+      "formats": [
+        "web casebooks",
+        "export options where provided"
+      ],
+      "license": "Creative Commons; exact license and included-item rights vary",
+      "commercial_ai_use": "item_by_item_review_required",
+      "notes": "Use the license and attribution metadata attached to each casebook and source item."
+    },
+    {
+      "id": "openstax_business_law",
+      "title": "OpenStax Business Law I Essentials",
+      "url": "https://openstax.org/details/books/business-law-i-essentials",
+      "topics": [
+        "business law survey",
+        "contracts",
+        "torts",
+        "employment",
+        "business organizations",
+        "commercial law"
+      ],
+      "formats": [
+        "web",
+        "PDF"
+      ],
+      "license": "CC BY-NC-SA 4.0",
+      "commercial_ai_use": "noncommercial_only",
+      "notes": "Do not ingest, adapt, or redistribute in a commercial product without permission."
+    },
+    {
+      "id": "open_textbook_library",
+      "title": "Open Textbook Library",
+      "url": "https://open.umn.edu/opentextbooks",
+      "topics": [
+        "business law",
+        "business",
+        "accounting",
+        "economics",
+        "management",
+        "legal studies"
+      ],
+      "formats": [
+        "catalog",
+        "API",
+        "title-specific downloads"
+      ],
+      "license": "Varies by title",
+      "commercial_ai_use": "item_by_item_review_required"
+    },
+    {
+      "id": "legal_information_institute",
+      "title": "Cornell Legal Information Institute Wex",
+      "url": "https://www.law.cornell.edu/wex",
+      "topics": [
+        "legal definitions",
+        "doctrine overviews",
+        "business-law concepts"
+      ],
+      "formats": [
+        "web"
+      ],
+      "license": "Copyrighted site content; see site terms",
+      "commercial_ai_use": "link_only",
+      "notes": "Use for discovery and learner links, then cite controlling primary sources."
+    }
+  ],
+  "scenario_generator": {
+    "purpose": "Generate fictional, source-grounded business-law simulations for instruction, issue spotting, drafting, negotiation, compliance, and litigation strategy.",
+    "audiences": [
+      "founder",
+      "business owner",
+      "law student",
+      "paralegal student",
+      "junior associate",
+      "business litigator",
+      "transactional lawyer",
+      "in-house counsel",
+      "compliance officer"
+    ],
+    "difficulty_levels": {
+      "foundation": "One jurisdiction, one principal issue, provided sources and guided questions.",
+      "intermediate": "Multiple issues, incomplete facts, conflicting business goals, and research prompts.",
+      "advanced": "Federal-state interaction, procedural posture, adverse authority, negotiation constraints, and professional-responsibility issues.",
+      "expert": "Multi-party transaction or litigation record with evolving facts, ambiguous authority, evidentiary problems, and strategy tradeoffs."
+    },
+    "required_inputs": [
+      "practice_area",
+      "learner_role",
+      "counterparty_role",
+      "difficulty",
+      "state_or_territory",
+      "federal_overlay",
+      "as_of_date",
+      "business_type",
+      "learning_objectives",
+      "duration_minutes"
+    ],
+    "scenario_record_schema": {
+      "scenario_id": "stable unique ID",
+      "title": "short fictional matter title",
+      "fictional_notice": "required",
+      "jurisdiction": "state, federal circuit/district if relevant, and local layer",
+      "as_of_date": "ISO date",
+      "roles": "learner and counterpart roles",
+      "client_goals": "legal and commercial objectives",
+      "facts": "chronology with material and immaterial facts",
+      "documents": "fictional contracts, emails, policies, cap tables, filings, or exhibits",
+      "issues": "instructor-only issue list",
+      "research_packet": "retrieved primary law plus clearly labeled secondary sources",
+      "tasks": "research, analysis, drafting, negotiation, counseling, or oral advocacy",
+      "decision_points": "branching choices with consequences",
+      "rubric": "issue recognition, authority, application, judgment, writing, ethics",
+      "model_analysis": "instructor-only, with uncertainty and counterarguments",
+      "citations": "source URL, court/agency, identifier, date, pinpoint, retrieval date",
+      "update_triggers": "law or source changes requiring regeneration"
+    },
+    "scenario_blueprints": [
+      {
+        "id": "entity_choice_founders",
+        "title": "Choosing and forming the venture",
+        "issues": [
+          "entity type",
+          "personal liability",
+          "tax questions",
+          "state filing",
+          "governance",
+          "founder equity",
+          "IP assignment"
+        ],
+        "outputs": [
+          "client interview",
+          "options memo",
+          "formation checklist",
+          "decision flowchart"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "founder_breakup",
+        "title": "Founder separation and ownership dispute",
+        "issues": [
+          "vesting",
+          "fiduciary duties",
+          "board authority",
+          "buy-sell terms",
+          "trade secrets",
+          "injunctive relief"
+        ],
+        "outputs": [
+          "fact chronology",
+          "claims-and-defenses matrix",
+          "negotiation plan",
+          "litigation decision tree"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "saas_contract",
+        "title": "Negotiating a SaaS agreement",
+        "issues": [
+          "scope",
+          "service levels",
+          "privacy",
+          "security",
+          "IP",
+          "indemnity",
+          "limits of liability",
+          "termination"
+        ],
+        "outputs": [
+          "redline",
+          "risk matrix",
+          "fallback positions",
+          "approval flow"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "contract_breach",
+        "title": "Commercial contract breach",
+        "issues": [
+          "formation",
+          "conditions",
+          "material breach",
+          "notice",
+          "damages",
+          "mitigation",
+          "forum",
+          "evidence"
+        ],
+        "outputs": [
+          "demand letter",
+          "case assessment",
+          "discovery plan",
+          "settlement range"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "ucc_goods",
+        "title": "Defective goods and the UCC",
+        "issues": [
+          "Article 2 scope",
+          "battle of forms",
+          "warranties",
+          "acceptance",
+          "rejection",
+          "cure",
+          "damages"
+        ],
+        "outputs": [
+          "state-law comparison",
+          "remedies flowchart",
+          "client advice memo"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "worker_classification",
+        "title": "Employee or independent contractor",
+        "issues": [
+          "federal tests",
+          "state tests",
+          "wage-hour",
+          "tax",
+          "benefits",
+          "misclassification exposure"
+        ],
+        "outputs": [
+          "fact questionnaire",
+          "multi-test matrix",
+          "risk memo",
+          "remediation plan"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "workplace_complaint",
+        "title": "Workplace discrimination and retaliation complaint",
+        "issues": [
+          "protected status",
+          "adverse action",
+          "retaliation",
+          "investigation",
+          "preservation",
+          "EEOC process"
+        ],
+        "outputs": [
+          "investigation plan",
+          "witness outline",
+          "privilege protocol",
+          "response options"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "brand_launch",
+        "title": "Brand clearance before launch",
+        "issues": [
+          "distinctiveness",
+          "likelihood of confusion",
+          "search scope",
+          "domain and social handles",
+          "filing basis"
+        ],
+        "outputs": [
+          "search plan",
+          "clearance memo",
+          "risk-ranked name list",
+          "registration flowchart"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "trade_secret_exit",
+        "title": "Employee departure with confidential files",
+        "issues": [
+          "trade-secret status",
+          "reasonable measures",
+          "employment terms",
+          "computer access",
+          "preservation",
+          "emergency relief"
+        ],
+        "outputs": [
+          "incident checklist",
+          "preservation letter",
+          "TRO factors matrix",
+          "business continuity plan"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "privacy_incident",
+        "title": "Customer data incident",
+        "issues": [
+          "data mapping",
+          "security duties",
+          "state breach notification",
+          "federal sector rules",
+          "contracts",
+          "communications"
+        ],
+        "outputs": [
+          "incident timeline",
+          "50-state research plan",
+          "notification decision tree",
+          "after-action module"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "advertising_claim",
+        "title": "Digital advertising claim review",
+        "issues": [
+          "substantiation",
+          "endorsements",
+          "disclosures",
+          "dark patterns",
+          "state consumer law",
+          "platform evidence"
+        ],
+        "outputs": [
+          "claim substantiation file",
+          "ad review checklist",
+          "revised campaign",
+          "enforcement risk memo"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "seed_round",
+        "title": "Startup seed financing",
+        "issues": [
+          "security classification",
+          "registration exemption",
+          "investor qualification",
+          "disclosures",
+          "cap table",
+          "state blue-sky law"
+        ],
+        "outputs": [
+          "exemption research memo",
+          "closing checklist",
+          "cap-table exercise",
+          "risk disclosures"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "merger_review",
+        "title": "Competitor acquisition",
+        "issues": [
+          "market definition",
+          "competitive effects",
+          "information exchange",
+          "filing thresholds",
+          "integration planning"
+        ],
+        "outputs": [
+          "antitrust risk map",
+          "document hold",
+          "clean-team protocol",
+          "board briefing"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "financial_distress",
+        "title": "Business financial distress",
+        "issues": [
+          "liquidity",
+          "secured debt",
+          "preferences",
+          "fraudulent transfers",
+          "fiduciary duties",
+          "Chapter 7 versus 11"
+        ],
+        "outputs": [
+          "13-week cash issue list",
+          "options tree",
+          "stakeholder map",
+          "filing-readiness checklist"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "franchise_offer",
+        "title": "Expanding through franchising",
+        "issues": [
+          "franchise definition",
+          "disclosure timing",
+          "earnings claims",
+          "state registration",
+          "brand controls"
+        ],
+        "outputs": [
+          "coverage analysis",
+          "disclosure timeline",
+          "state-law research matrix",
+          "sales-team training"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "federal_contract_bid",
+        "title": "Federal contract bid and performance",
+        "issues": [
+          "SAM registration",
+          "solicitation terms",
+          "representations",
+          "responsibility",
+          "FAR clauses",
+          "changes",
+          "claims"
+        ],
+        "outputs": [
+          "bid/no-bid checklist",
+          "clause matrix",
+          "compliance calendar",
+          "change-order file"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "website_accessibility",
+        "title": "E-commerce accessibility complaint",
+        "issues": [
+          "ADA theory",
+          "jurisdictional variation",
+          "WCAG evidence",
+          "vendor duties",
+          "remediation",
+          "settlement"
+        ],
+        "outputs": [
+          "legal-technical issue matrix",
+          "remediation roadmap",
+          "vendor notice",
+          "executive briefing"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "business_litigation_casefile",
+        "title": "Full commercial litigation case file",
+        "issues": [
+          "jurisdiction",
+          "venue",
+          "pleading",
+          "preservation",
+          "discovery",
+          "experts",
+          "summary judgment",
+          "trial",
+          "settlement"
+        ],
+        "outputs": [
+          "complaint or answer",
+          "case plan",
+          "deposition outline",
+          "motion brief",
+          "mediation statement"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "landlord_commercial_lease",
+        "title": "Commercial lease dispute with a landlord",
+        "issues": [
+          "personal guaranty",
+          "common-area charges",
+          "constructive eviction",
+          "assignment and subletting",
+          "security deposit",
+          "holdover rent"
+        ],
+        "outputs": [
+          "lease clause review",
+          "demand letter",
+          "negotiation plan",
+          "timeline of notices"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "partnership_dissolution",
+        "title": "Partnership dissolution and winding up",
+        "issues": [
+          "fiduciary duties",
+          "partnership property",
+          "accounting",
+          "buyout terms",
+          "creditor claims",
+          "withdrawal notice"
+        ],
+        "outputs": [
+          "dissolution checklist",
+          "accounting summary",
+          "buyout term sheet"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "shareholder_oppression",
+        "title": "Minority shareholder squeezed out",
+        "issues": [
+          "fiduciary duty",
+          "books and records demand",
+          "dividend policy",
+          "derivative claim",
+          "buy-sell agreement",
+          "valuation"
+        ],
+        "outputs": [
+          "demand for records",
+          "valuation memo",
+          "remedy options"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "noncompete_hiring",
+        "title": "Non-compete and a competitor's hiring",
+        "issues": [
+          "reasonableness of restraint",
+          "state law limits",
+          "tortious interference",
+          "garden leave",
+          "trade secrets",
+          "injunction standard"
+        ],
+        "outputs": [
+          "enforceability memo",
+          "cease-and-desist",
+          "hearing outline"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "insurance_denial",
+        "title": "Business insurance claim denied",
+        "issues": [
+          "policy exclusions",
+          "duty to defend",
+          "notice conditions",
+          "bad faith",
+          "reservation of rights",
+          "business interruption"
+        ],
+        "outputs": [
+          "coverage chart",
+          "appeal letter",
+          "claim timeline"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "construction_delay",
+        "title": "Construction delay and payment dispute",
+        "issues": [
+          "change orders",
+          "liquidated damages",
+          "mechanic's lien",
+          "pay-if-paid clause",
+          "force majeure",
+          "notice and cure"
+        ],
+        "outputs": [
+          "delay analysis",
+          "lien notice",
+          "settlement ladder"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "restaurant_liquor_license",
+        "title": "Restaurant licensing and liquor liability",
+        "issues": [
+          "license conditions",
+          "dram shop exposure",
+          "health inspection",
+          "premises liability",
+          "landlord consent",
+          "employee training records"
+        ],
+        "outputs": [
+          "compliance audit",
+          "incident file",
+          "risk memo"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "influencer_endorsement",
+        "title": "Influencer endorsement and disclosure",
+        "issues": [
+          "FTC endorsement guides",
+          "disclosure placement",
+          "right of publicity",
+          "morals clause",
+          "platform rules",
+          "usage rights"
+        ],
+        "outputs": [
+          "disclosure checklist",
+          "contract markup",
+          "takedown plan"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "app_store_terms",
+        "title": "App store terms, subscriptions and auto-renewal",
+        "issues": [
+          "auto-renewal notice",
+          "cancellation flow",
+          "refund practices",
+          "consent records",
+          "consumer protection claims",
+          "arbitration clause"
+        ],
+        "outputs": [
+          "flow audit",
+          "terms rewrite",
+          "exposure estimate"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "data_vendor_breach",
+        "title": "Vendor-caused breach and indemnity",
+        "issues": [
+          "vendor contract",
+          "indemnity cap",
+          "notification duties",
+          "cyber insurance",
+          "forensic report",
+          "limitation of liability"
+        ],
+        "outputs": [
+          "notification timeline",
+          "indemnity demand",
+          "contract gap list"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "crypto_token_offering",
+        "title": "Token sale and securities questions",
+        "issues": [
+          "investment contract test",
+          "exemptions",
+          "marketing statements",
+          "investor accredited status",
+          "state registration",
+          "disclosure risks"
+        ],
+        "outputs": [
+          "classification memo",
+          "offering checklist",
+          "investor FAQ"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "bankruptcy_creditor",
+        "title": "Customer files bankruptcy owing the business money",
+        "issues": [
+          "automatic stay",
+          "preference payments",
+          "proof of claim",
+          "secured vs unsecured",
+          "reclamation rights",
+          "critical vendor status"
+        ],
+        "outputs": [
+          "claim filing plan",
+          "preference exposure",
+          "recovery options"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "ip_licensing_royalty",
+        "title": "Software and brand licensing royalty dispute",
+        "issues": [
+          "scope of license",
+          "audit rights",
+          "royalty base",
+          "sublicense",
+          "termination for breach",
+          "ownership of improvements"
+        ],
+        "outputs": [
+          "audit demand",
+          "royalty calculation",
+          "settlement outline"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "whistleblower_retaliation",
+        "title": "Whistleblower report and retaliation",
+        "issues": [
+          "protected activity",
+          "internal reporting",
+          "adverse action",
+          "causation",
+          "confidentiality agreements",
+          "agency complaint"
+        ],
+        "outputs": [
+          "intake interview",
+          "timeline",
+          "protection plan"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "wage_hour_class",
+        "title": "Wage and hour class claim",
+        "issues": [
+          "overtime exemption",
+          "meal and rest breaks",
+          "off-the-clock work",
+          "recordkeeping",
+          "class certification",
+          "back pay"
+        ],
+        "outputs": [
+          "exemption analysis",
+          "audit sample",
+          "settlement range"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "zoning_land_use",
+        "title": "Zoning and land use for a new location",
+        "issues": [
+          "permitted use",
+          "variance standard",
+          "neighbor objections",
+          "parking requirements",
+          "signage",
+          "conditional use hearing"
+        ],
+        "outputs": [
+          "application outline",
+          "hearing script",
+          "fallback sites"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "nonprofit_governance",
+        "title": "Nonprofit board and tax-exempt status",
+        "issues": [
+          "fiduciary duty",
+          "conflict of interest",
+          "private benefit",
+          "donor restrictions",
+          "annual filings",
+          "unrelated business income"
+        ],
+        "outputs": [
+          "board memo",
+          "policy draft",
+          "compliance calendar"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "sale_of_business",
+        "title": "Selling the business: letter of intent to closing",
+        "issues": [
+          "asset vs stock sale",
+          "reps and warranties",
+          "indemnity escrow",
+          "due diligence",
+          "non-compete",
+          "earn-out disputes"
+        ],
+        "outputs": [
+          "LOI review",
+          "diligence list",
+          "closing checklist"
+        ],
+        "category": "Business and commercial"
+      },
+      {
+        "id": "crim_embezzlement",
+        "title": "Embezzlement by a trusted employee",
+        "category": "Criminal",
+        "issues": [
+          "intent to defraud",
+          "tracing funds",
+          "bookkeeper's access",
+          "audit evidence",
+          "restitution",
+          "statute of limitations"
+        ],
+        "outputs": [
+          "charging memo",
+          "witness outline",
+          "exhibit list"
+        ]
+      },
+      {
+        "id": "crim_dui_stop",
+        "title": "DUI traffic stop and field tests",
+        "category": "Criminal",
+        "issues": [
+          "reasonable suspicion",
+          "field sobriety validity",
+          "breath test calibration",
+          "implied consent",
+          "chain of custody",
+          "motion to suppress"
+        ],
+        "outputs": [
+          "suppression motion outline",
+          "cross of the officer",
+          "jury theme"
+        ]
+      },
+      {
+        "id": "crim_self_defense",
+        "title": "Assault and a claim of self-defense",
+        "category": "Criminal",
+        "issues": [
+          "reasonable fear",
+          "proportional force",
+          "initial aggressor",
+          "duty to retreat",
+          "witness credibility",
+          "injury evidence"
+        ],
+        "outputs": [
+          "opening statement",
+          "self-defense instruction",
+          "witness plan"
+        ]
+      },
+      {
+        "id": "crim_search_drugs",
+        "title": "Drug possession after a vehicle search",
+        "category": "Criminal",
+        "issues": [
+          "probable cause",
+          "consent to search",
+          "automobile exception",
+          "constructive possession",
+          "fruit of the poisonous tree",
+          "motion to suppress"
+        ],
+        "outputs": [
+          "suppression hearing outline",
+          "officer cross",
+          "plea options"
+        ]
+      },
+      {
+        "id": "crim_burglary_eyewitness",
+        "title": "Burglary built on one eyewitness",
+        "category": "Criminal",
+        "issues": [
+          "identification procedures",
+          "lineup suggestiveness",
+          "alibi",
+          "surveillance footage",
+          "lighting and distance",
+          "expert on memory"
+        ],
+        "outputs": [
+          "cross of the eyewitness",
+          "alibi timeline",
+          "jury instruction request"
+        ]
+      },
+      {
+        "id": "crim_homicide_mens_rea",
+        "title": "Death of a bar patron: murder or manslaughter",
+        "category": "Criminal",
+        "issues": [
+          "intent and mens rea",
+          "provocation",
+          "causation",
+          "medical examiner findings",
+          "statements to police",
+          "lesser included offenses"
+        ],
+        "outputs": [
+          "charge comparison",
+          "closing argument",
+          "expert cross"
+        ]
+      },
+      {
+        "id": "crim_wire_fraud",
+        "title": "Wire fraud and a startup's investor emails",
+        "category": "Criminal",
+        "issues": [
+          "scheme to defraud",
+          "materiality",
+          "intent",
+          "good faith defense",
+          "forensic accounting",
+          "sentencing exposure"
+        ],
+        "outputs": [
+          "indictment elements chart",
+          "email exhibit set",
+          "cross of the cooperator"
+        ]
+      },
+      {
+        "id": "crim_miranda_statement",
+        "title": "A confession and a Miranda challenge",
+        "category": "Criminal",
+        "issues": [
+          "custodial interrogation",
+          "waiver",
+          "invocation of counsel",
+          "voluntariness",
+          "recording gaps",
+          "harmless error"
+        ],
+        "outputs": [
+          "suppression motion",
+          "officer cross",
+          "hearing script"
+        ]
+      },
+      {
+        "id": "crim_domestic_violence",
+        "title": "Domestic violence charge and a reluctant witness",
+        "category": "Criminal",
+        "issues": [
+          "protective orders",
+          "excited utterance",
+          "confrontation clause",
+          "witness recantation",
+          "photographic evidence",
+          "prior incidents"
+        ],
+        "outputs": [
+          "evidence plan",
+          "witness prep notes",
+          "motion in limine"
+        ]
+      },
+      {
+        "id": "crim_computer_access",
+        "title": "Unauthorized computer access by a former employee",
+        "category": "Criminal",
+        "issues": [
+          "authorization",
+          "terms of use",
+          "intent",
+          "damage and loss",
+          "logs and forensics",
+          "venue"
+        ],
+        "outputs": [
+          "elements memo",
+          "forensic exhibit list",
+          "expert outline"
+        ]
+      },
+      {
+        "id": "crim_conspiracy_drug",
+        "title": "Conspiracy charge from a text message thread",
+        "category": "Criminal",
+        "issues": [
+          "agreement",
+          "overt act",
+          "co-conspirator statements",
+          "withdrawal",
+          "wiretap or warrant",
+          "sentencing"
+        ],
+        "outputs": [
+          "message exhibit set",
+          "hearsay motion",
+          "cross of the informant"
+        ]
+      },
+      {
+        "id": "crim_arson_insurance",
+        "title": "Arson for insurance money",
+        "category": "Criminal",
+        "issues": [
+          "circumstantial evidence",
+          "fire science",
+          "financial motive",
+          "expert reliability",
+          "alibi",
+          "insurance records"
+        ],
+        "outputs": [
+          "expert challenge outline",
+          "timeline",
+          "closing argument"
+        ]
+      },
+      {
+        "id": "crim_juvenile_theft",
+        "title": "Juvenile theft and diversion",
+        "category": "Criminal",
+        "issues": [
+          "juvenile court process",
+          "diversion programs",
+          "parental involvement",
+          "confession by a minor",
+          "sealing records",
+          "disposition"
+        ],
+        "outputs": [
+          "case plan",
+          "hearing outline",
+          "family meeting notes"
+        ]
+      },
+      {
+        "id": "crim_probation_violation",
+        "title": "Probation violation hearing",
+        "category": "Criminal",
+        "issues": [
+          "standard of proof",
+          "reasonable terms",
+          "willfulness",
+          "drug test reliability",
+          "due process rights",
+          "modification"
+        ],
+        "outputs": [
+          "hearing outline",
+          "testimony plan",
+          "alternatives memo"
+        ]
+      },
+      {
+        "id": "crim_plea_bargain",
+        "title": "Plea offer on the eve of trial",
+        "category": "Criminal",
+        "issues": [
+          "strength of the evidence",
+          "sentencing exposure",
+          "collateral consequences",
+          "client counseling",
+          "plea colloquy",
+          "immigration effects"
+        ],
+        "outputs": [
+          "offer analysis",
+          "client counseling script",
+          "negotiation plan"
+        ]
+      },
+      {
+        "id": "crim_shoplifting_retail",
+        "title": "Retail theft and a store's detention",
+        "category": "Criminal",
+        "issues": [
+          "shopkeeper's privilege",
+          "intent to deprive",
+          "video evidence",
+          "civil recovery demand",
+          "diversion",
+          "record impact"
+        ],
+        "outputs": [
+          "video review log",
+          "cross of the loss prevention officer",
+          "settlement options"
+        ]
+      }
+    ],
+    "generation_pipeline": [
+      "Collect jurisdiction, date, role, difficulty, business context, and objectives.",
+      "Retrieve current controlling primary law from official sources; record version and retrieval date.",
+      "Retrieve persuasive and secondary material separately and label its authority level.",
+      "Create a fictional fact pattern that maps to the learning objectives without copying a real party's sensitive facts.",
+      "Generate balanced arguments, missing facts, procedural posture, and realistic business constraints.",
+      "Create branching decision points and observable consequences, not a single predetermined outcome.",
+      "Generate learner materials separately from instructor notes and model analysis.",
+      "Validate every citation and quoted passage against the retrieved source.",
+      "Run a freshness, jurisdiction, precedential-status, privacy, and licensing check.",
+      "Store source provenance so the module can be regenerated when law changes."
+    ]
+  },
+  "learning_module_generator": {
+    "module_types": [
+      "micro-lesson",
+      "case method",
+      "simulation",
+      "guided research lab",
+      "document drafting lab",
+      "negotiation",
+      "moot hearing",
+      "compliance audit",
+      "issue-spotting exam"
+    ],
+    "required_sections": [
+      "objectives",
+      "prerequisites",
+      "jurisdiction and as-of date",
+      "source packet",
+      "concept map",
+      "worked example",
+      "practice task",
+      "feedback",
+      "assessment",
+      "answer key",
+      "further research",
+      "update log"
+    ],
+    "flowchart_templates": [
+      {
+        "id": "authority_hierarchy",
+        "start": "Identify issue and jurisdiction",
+        "decisions": [
+          "Federal or state authority?",
+          "Binding or persuasive?",
+          "Current and precedential?",
+          "Negative treatment found?"
+        ],
+        "end": "Citable authority set"
+      },
+      {
+        "id": "entity_formation",
+        "start": "Founder goals and risk profile",
+        "decisions": [
+          "Liability protection needed?",
+          "Tax election considerations?",
+          "Outside investment planned?",
+          "State and foreign qualification?"
+        ],
+        "end": "Formation and governance checklist"
+      },
+      {
+        "id": "contract_review",
+        "start": "Business deal and governing law",
+        "decisions": [
+          "Valid formation?",
+          "Performance obligations clear?",
+          "Risk allocated?",
+          "Default or termination event?",
+          "Dispute mechanism workable?"
+        ],
+        "end": "Redline and approval decision"
+      },
+      {
+        "id": "ucc_sale",
+        "start": "Transaction involving goods",
+        "decisions": [
+          "Article 2 applies?",
+          "Which terms control?",
+          "Warranty created or disclaimed?",
+          "Acceptance or rejection?",
+          "Available remedy?"
+        ],
+        "end": "State-specific UCC analysis"
+      },
+      {
+        "id": "worker_status",
+        "start": "Worker relationship facts",
+        "decisions": [
+          "Which federal test?",
+          "Which state or local test?",
+          "Different result by statute?",
+          "Past exposure?"
+        ],
+        "end": "Classification and remediation plan"
+      },
+      {
+        "id": "privacy_incident",
+        "start": "Suspected data event",
+        "decisions": [
+          "Personal data involved?",
+          "Acquisition or access?",
+          "Which residents and laws?",
+          "Notice trigger met?",
+          "Contract or regulator notice?"
+        ],
+        "end": "Documented response and notice plan"
+      },
+      {
+        "id": "trademark_clearance",
+        "start": "Proposed mark and goods/services",
+        "decisions": [
+          "Inherently protectable?",
+          "Conflicting uses or registrations?",
+          "Geographic or channel overlap?",
+          "Risk acceptable?"
+        ],
+        "end": "Use, modify, file, or abandon"
+      },
+      {
+        "id": "fundraising",
+        "start": "Capital need and investor profile",
+        "decisions": [
+          "Security offered?",
+          "Registration or exemption?",
+          "Investor and solicitation limits?",
+          "Federal and state filings?"
+        ],
+        "end": "Compliant offering pathway"
+      },
+      {
+        "id": "commercial_dispute",
+        "start": "Claim and client objective",
+        "decisions": [
+          "Limitation period open?",
+          "Forum and jurisdiction?",
+          "Preservation complete?",
+          "Early remedy needed?",
+          "Settlement or adjudication?"
+        ],
+        "end": "Litigation or resolution plan"
+      },
+      {
+        "id": "financial_distress",
+        "start": "Cash and creditor pressure",
+        "decisions": [
+          "Immediate liquidity solution?",
+          "Out-of-court workout viable?",
+          "Going-concern value?",
+          "Chapter 11, Subchapter V, or Chapter 7?"
+        ],
+        "end": "Counsel-reviewed restructuring option"
+      }
+    ],
+    "assessment_formats": [
+      "multiple choice with source-linked explanations",
+      "short issue spotter",
+      "IRAC/CREAC memo",
+      "contract markup",
+      "client counseling recording",
+      "oral argument",
+      "research trail audit",
+      "compliance checklist",
+      "branching simulation"
+    ],
+    "citation_object": {
+      "authority_type": "constitution, statute, regulation, rule, case, agency order, guidance, model act, or secondary source",
+      "jurisdiction": "controlling jurisdiction",
+      "title": "document or case title",
+      "identifier": "code section, CFR part, reporter citation, docket, or document number",
+      "pinpoint": "specific section, page, paragraph, or timestamp",
+      "court_or_agency": "issuer",
+      "decision_or_publication_date": "ISO date",
+      "effective_date": "ISO date or null",
+      "precedential_status": "binding, persuasive, nonprecedential, proposed, guidance, superseded, unknown",
+      "url": "canonical source URL",
+      "retrieved_at": "timestamp",
+      "quoted_text_hash": "optional integrity hash"
+    },
+    "quality_gates": [
+      "All propositions of law have a visible citation.",
+      "Primary authority controls over summaries and generated text.",
+      "State-law modules use the selected state's enacted text, not model UCC text alone.",
+      "Case-law modules identify court, date, precedential status, and later history when available.",
+      "Current-law modules fail closed when a source cannot be retrieved or verified.",
+      "Instructor answers explain uncertainty, counterarguments, and facts that could change the result.",
+      "No score represents a prediction of a real court outcome.",
+      "Accessibility conforms to the app's adopted standard and includes nonvisual alternatives for flowcharts."
+    ]
+  },
+  "app_architecture_recommendation": {
+    "collections": [
+      "sources",
+      "source_versions",
+      "jurisdictions",
+      "authorities",
+      "textbook_items",
+      "licenses",
+      "scenarios",
+      "modules",
+      "citations",
+      "update_events"
+    ],
+    "retrieval_order": [
+      "official primary law",
+      "official court or agency material",
+      "open licensed educational material",
+      "reputable secondary source",
+      "generated explanation"
+    ],
+    "source_statuses": [
+      "current",
+      "historical",
+      "proposed",
+      "superseded",
+      "withdrawn",
+      "unknown"
+    ],
+    "automated_refresh": {
+      "daily": [
+        "Federal Register",
+        "eCFR change checks",
+        "agency alerts used by active modules"
+      ],
+      "weekly": [
+        "court opinion feeds",
+        "state legislative trackers for active topics"
+      ],
+      "monthly": [
+        "source-link validation",
+        "license and terms review queue"
+      ],
+      "before_each_use": [
+        "citation resolution",
+        "effective-date validation",
+        "jurisdiction validation"
+      ]
+    },
+    "human_review_required_for": [
+      "legal advice to a real user",
+      "real-client facts",
+      "filing-ready documents",
+      "deadline calculations",
+      "citator conclusions",
+      "commercial reuse with uncertain rights",
+      "high-impact employment or credit decisions"
+    ]
+  },
+  "implementation_checklist": [
+    "Create a source registry with authority, jurisdiction, date, format, license, and ingestion status.",
+    "Build official-source connectors first: US Code, eCFR, GovInfo, Federal Register, courts, and state portals.",
+    "Keep copyrighted commentary and proprietary citator data outside the training corpus unless licensed.",
+    "Add a jurisdiction picker before legal generation begins.",
+    "Require citation-grounded retrieval and block unsupported answers.",
+    "Store learner content separately from instructor keys.",
+    "Version every module and retain the source snapshot used to create it.",
+    "Add attorney and educator review workflows plus error reporting.",
+    "Run privacy, accessibility, security, and licensing reviews before launch.",
+    "Publish plain-language limitations and an emergency path for users facing real deadlines or legal harm."
+  ]
+}
