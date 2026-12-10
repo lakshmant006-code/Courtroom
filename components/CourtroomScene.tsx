@@ -20,30 +20,25 @@ const SHOTS: Record<CourtShot, { pos: [number, number, number]; dir: [number, nu
   witness: { pos: [0.9, 2.15, -0.7], dir: [0.45, -0.14, -0.88], lens: 30 },
 };
 
-type Props = { shot: CourtShot; speaking?: boolean; night?: boolean; sigils?: { kind: number; text: string }[];
+type Props = { shot: CourtShot; speaking?: boolean; night?: boolean; 
+  /** The words of the completed actions, drawn as the symbol behind the judge. */
+  sigil?: string;
   /** Which witness is on the stand (their place in the case's list), or null. */
   witness?: number | null;
   /** True while an exhibit is being looked at: someone brings it forward. */
   evidence?: boolean;
   onReady?: () => void };
 
-// Where each symbol currently appears on screen, for the overlay that flies into it.
-export const sigilAnchor: { get: null | ((kind: number) => { x: number; y: number; r: number; spin: number }) } = { get: null };
+// Where the symbol currently appears on screen, for the letters that fly into it and the button over it.
+export const sigilAnchor: { get: null | (() => { x: number; y: number; r: number; spin: number }) } = { get: null };
 
-// One place per kind of symbol: the first behind the judge, the rest around.
-const SIGIL_PLACES: { at: [number, number, number]; r: number }[] = [
-  { at: [-0.5, 4.5, -8.5], r: 1.7 },
-  { at: [-4.3, 3.9, -8.5], r: 1.15 },
-  { at: [3.3, 3.9, -8.5], r: 1.15 },
-  { at: [-3.1, 6.9, -8.5], r: 1.05 },
-  { at: [2.1, 6.9, -8.5], r: 1.05 },
-];
+const SIGIL_PLACE: { at: [number, number, number]; r: number } = { at: [-0.5, 4.5, -8.5], r: 1.7 }; // behind the judge
 
-export function CourtroomScene({ shot, speaking = false, night = false, sigils = [], witness = null, evidence = false, onReady }: Props) {
+export function CourtroomScene({ shot, speaking = false, night = false, sigil = "", witness = null, evidence = false, onReady }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const want = useRef({ shot, speaking, night, sigils, witness, evidence });
+  const want = useRef({ shot, speaking, night, sigil, witness, evidence });
   const [ready, setReady] = useState(false);
-  want.current = { shot, speaking, night, sigils, witness, evidence };
+  want.current = { shot, speaking, night, sigil, witness, evidence };
 
   useEffect(() => {
     const el = host.current;
@@ -166,8 +161,9 @@ export function CourtroomScene({ shot, speaking = false, night = false, sigils =
       dust.frustumCulled = false;
       scene.add(dust);
 
-      // The symbols of letters behind the judge. Each stays hidden until its action is completed.
-      const symbols = SIGIL_PLACES.map(({ at, r }) => {
+      // The symbol of letters behind the judge. It stays hidden until an action is completed.
+      const symbol = (() => {
+        const { at, r } = SIGIL_PLACE;
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = 768;
         const tex = new THREE.CanvasTexture(canvas);
@@ -179,7 +175,7 @@ export function CourtroomScene({ shot, speaking = false, night = false, sigils =
         mesh.visible = false;
         scene.add(mesh);
         return { canvas, tex, mat, mesh, r, drawn: "" };
-      });
+      })();
       let spin = 0; // radians turned so far, clockwise
 
       // Day and night: every light and colour is a blend between the two.
@@ -577,21 +573,18 @@ export function CourtroomScene({ shot, speaking = false, night = false, sigils =
         rayMats.forEach((m, i) => { const base = (i < 5 ? 0.6 : 0.32) * (1 - 0.65 * dusk); m.opacity = reduce ? base : base * (0.85 + 0.15 * Math.sin(t * 0.35 + i * 1.7)); });
 
         if (!reduce) spin = (spin + dt * 0.35) % (Math.PI * 2); // one turn about every 18 seconds
-        symbols.forEach((sym, kind) => {
-          const mine = w.sigils.filter((x) => x.kind === kind).map((x) => x.text).join(" ");
-          const wanted = mine ? `${w.night}|${mine}` : "";
-          if (wanted && wanted !== sym.drawn) {
-            const g = sym.canvas.getContext("2d")!;
-            g.clearRect(0, 0, 768, 768);
-            drawSigil(g, 384, 384, 256, mine, w.night, kind);
-            sym.tex.needsUpdate = true;
-            sym.drawn = wanted;
-          }
-          sym.mat.opacity += ((wanted ? 1 : 0) - sym.mat.opacity) * (reduce ? 1 : 1 - Math.exp(-7 * dt));
-          sym.mesh.visible = sym.mat.opacity > 0.01;
-          sym.mesh.rotation.z = kind % 2 ? spin : -spin; // neighbours turn opposite ways
-          sym.mesh.scale.setScalar(reduce ? 1 : 1 + Math.sin(t * 0.9 + kind) * 0.012);
-        });
+        const wanted = w.sigil ? `${w.night}|${w.sigil}` : "";
+        if (wanted && wanted !== symbol.drawn) {
+          const g = symbol.canvas.getContext("2d")!;
+          g.clearRect(0, 0, 768, 768);
+          drawSigil(g, 384, 384, 256, w.sigil, w.night);
+          symbol.tex.needsUpdate = true;
+          symbol.drawn = wanted;
+        }
+        symbol.mat.opacity += ((wanted ? 1 : 0) - symbol.mat.opacity) * (reduce ? 1 : 1 - Math.exp(-7 * dt));
+        symbol.mesh.visible = symbol.mat.opacity > 0.01;
+        symbol.mesh.rotation.z = -spin;
+        symbol.mesh.scale.setScalar(reduce ? 1 : 1 + Math.sin(t * 0.9) * 0.012);
         if (!reduce) {
           for (let i = 0; i < NP; i++) {
             dp[i * 3] += dv[i * 3] * dt;
@@ -608,21 +601,20 @@ export function CourtroomScene({ shot, speaking = false, night = false, sigils =
       };
       raf = requestAnimationFrame(tick);
 
-      sigilAnchor.get = (kind: number) => {
-        const sym = symbols[kind % symbols.length];
+      sigilAnchor.get = () => {
         const box = renderer.domElement.getBoundingClientRect();
         const screen = (v: InstanceType<typeof THREE.Vector3>) => {
           v.project(camera);
           return { x: box.left + ((v.x + 1) / 2) * box.width, y: box.top + ((1 - v.y) / 2) * box.height };
         };
-        const c = screen(sym.mesh.position.clone());
-        const edge = screen(sym.mesh.position.clone().add(new THREE.Vector3(sym.r, 0, 0)));
-        return { ...c, r: Math.abs(edge.x - c.x), spin: kind % 2 ? -spin : spin };
+        const c = screen(symbol.mesh.position.clone());
+        const edge = screen(symbol.mesh.position.clone().add(new THREE.Vector3(symbol.r, 0, 0)));
+        return { ...c, r: Math.abs(edge.x - c.x), spin };
       };
 
       cleanup = () => {
         sigilAnchor.get = null;
-        symbols.forEach((sym) => sym.tex.dispose());
+        symbol.tex.dispose();
         cancelAnimationFrame(raf);
         window.removeEventListener("pointermove", onPointer);
         document.documentElement.removeEventListener("pointerleave", onLeave);

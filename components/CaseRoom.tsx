@@ -7,7 +7,7 @@ import { GlassTabs, LensPress } from "@/components/GlassTabs";
 import { GlassSelect } from "@/components/GlassSelect";
 import { EvidenceViewer } from "@/components/EvidenceViewer";
 import { CourtroomScene } from "@/components/CourtroomScene";
-import { ChainSigil, readLetters, type Flight } from "@/components/ChainSigil";
+import { ChainSigil, SigilButton, readLetters, type Flight } from "@/components/ChainSigil";
 import { GROUNDS, defenseWouldObject, ground as groundById, groundFromWords, isObjection, type ExamType } from "@/lib/evidence";
 import { examFor, qaFor, review, trialText } from "@/lib/trial";
 
@@ -23,7 +23,7 @@ const PRESSABLE = ".cr-page button.cr-glass, .cr-page a.cr-glass, .cr-page .cr-s
 // shows as a corner picture and can be recorded; the video never leaves this device.
 
 type Blueprint = { id: string; title: string; category: string };
-type ActionNote = { id: string; text: string; done: boolean };
+type ActionNote = { id: string; text: string; done: boolean; doneAt?: number };
 type Saved = { file: CaseFile; turns: DebateTurn[]; actions: ActionNote[]; notes: string; feedback: CaseFeedback | null; at: number; trial?: TrialEvent[] };
 type Shot = "wide" | "you" | "defense" | "judge" | "witness";
 
@@ -510,8 +510,8 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
 
   // Ticking an action sends its letters rising into the symbol behind the judge.
   const [flight, setFlight] = useState<Flight | null>(null);
-  // Each action keeps its own symbol, chosen by its place in the list.
-  const sigils = actions.map((a, i) => ({ id: a.id, done: a.done, kind: i % 5, text: a.text })).filter((a) => a.done && a.id !== flight?.id);
+  const finished = actions.filter((a) => a.done && a.id !== flight?.id);
+  const lastDone = [...finished].sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0))[0];
   // On a phone the actions live in a drawer, opened from the button at the top right.
   const [menu, setMenu] = useState(false);
   useEffect(() => {
@@ -522,10 +522,10 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
   }, [menu]);
   const toggleAction = (a: ActionNote, row: HTMLElement | null) => {
     if (menu && !a.done) { window.scrollTo(0, 0); setMenu(false); } // clear the way so the letters can be seen
-    setActions((cur) => cur.map((x) => (x.id === a.id ? { ...x, done: !x.done } : x)));
+    setActions((cur) => cur.map((x) => (x.id === a.id ? { ...x, done: !x.done, doneAt: Date.now() } : x)));
     if (a.done || !row || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setFlight(null); return; }
     const words = row.querySelector<HTMLElement>(".cr-strike");
-    const letters = words && readLetters(words, a.id, actions.findIndex((x) => x.id === a.id) % 5);
+    const letters = words && readLetters(words, a.id);
     if (!letters) return;
     setFlight(letters);
     setShot("wide"); // the view that shows the judge head on
@@ -575,7 +575,7 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img key={k} src={SHOTS[k].src} alt={shot === k ? SHOTS[k].alt : ""} aria-hidden={shot !== k} className={`cr-shot${shot === k ? " on" : ""}`} />
           ))}
-          <CourtroomScene shot={shot} speaking={onAir} night={night} sigils={sigils}
+          <CourtroomScene shot={shot} speaking={onAir} night={night} sigil={finished.map((a) => a.text).join(" ")}
             witness={file && stand ? modelFor(file, stand.witness) : null} evidence={Boolean(file && viewer)} />
           <div className="cr-haze" />
         </div>
@@ -593,6 +593,9 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
           </nav>
         )}
       </header>
+
+      {/* Clicking the symbol brings the action finished last back into the list. */}
+      {lastDone && <SigilButton label={`Bring back: ${lastDone.text}`} onClick={() => toggleAction(lastDone, null)} />}
 
       <div className="cr-overlay">
         <div className="cr-status" aria-live="polite">
@@ -923,8 +926,9 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
             <button type="button" className="cr-close" aria-label="Close actions" onClick={() => setMenu(false)}>×</button>
             <h3 className="cr-panel-title">Actions</h3>
             <ul className="cr-actions">
-              {actions.map((a) => (
-                <li key={a.id} className={`cr-glide${a.done ? " done" : ""}${leaving.includes(a.id) ? " leaving" : ""}`}>
+              {/* A finished action leaves the list once its letters have flown; it lives on as the symbol. */}
+              {actions.filter((a) => !a.done || a.id === flight?.id).map((a) => (
+                <li key={a.id} className={`cr-glide${a.done ? " done" : ""}${a.id === flight?.id ? " flown" : ""}${leaving.includes(a.id) ? " leaving" : ""}`}>
                   <button type="button" role="checkbox" aria-checked={a.done} aria-label={`Done: ${a.text}`} className="cr-check"
                     onClick={(e) => toggleAction(a, e.currentTarget.parentElement)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -996,6 +1000,9 @@ const CSS = `
     border:1px solid rgba(255,255,255,0.95) !important;
     box-shadow:0 5px 13px rgba(106,106,106,0.1), inset 0 -3px 7px rgba(255,255,255,0.92), inset 0 2px 7px rgba(71,71,71,0.05); }
 
+  .cr-sigil{ display:none; position:absolute; top:0; left:0; z-index:3; padding:0; border:0; border-radius:50%; background:transparent; cursor:pointer; }
+  .cr-sigil:hover{ background:rgba(255,255,255,.12); box-shadow:0 0 0 1px rgba(20,16,12,.28); }
+  .cr-sigil:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
   .cr-overlay{ position:absolute; left:5.556%; width:min(1245px, 86.46%); bottom:15px; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; z-index:2; }
   .cr-status{ min-width:0; }
   .cr-chip{ display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:24px; font-size:13px; font-weight:500; color:#4c4c4c; }
@@ -1067,6 +1074,8 @@ const CSS = `
   /* The strike glides across the text instead of appearing at once. */
   .cr-strike{ background:linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0% 1px; -webkit-box-decoration-break:clone; box-decoration-break:clone; transition:background-size 380ms cubic-bezier(.22,1,.36,1); }
   .cr-actions li.done .cr-strike{ background-size:100% 1px; }
+  /* the flying overlay draws these letters now */
+  .cr-actions li.flown .cr-strike{ visibility:hidden; }
   .cr-tick-in{ animation:cr-tick 320ms cubic-bezier(.22,1,.36,1) both; }
   @keyframes cr-tick{ from{ opacity:0; transform:scale(0.4); filter:blur(2px); } to{ opacity:1; transform:none; filter:none; } }
   .cr-actions li.leaving{ animation:cr-glide-out 240ms cubic-bezier(.5,0,.75,0) both; pointer-events:none; }
