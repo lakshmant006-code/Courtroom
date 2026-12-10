@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { drawSigil } from "@/lib/sigil";
 
 // The live courtroom: public/scenes/courtroom.glb (modelled in Blender, courtroom.blend) rendered with
 // three.js. The camera glides between the same four shots the site cuts to, so whoever has the floor is
@@ -17,13 +18,16 @@ const SHOTS: Record<CourtShot, { pos: [number, number, number]; dir: [number, nu
   judge: { pos: [0.5, 1.82, -4.4], dir: [-0.321, 0.3, -0.899], lens: 50 },
 };
 
-type Props = { shot: CourtShot; speaking?: boolean; onReady?: () => void };
+type Props = { shot: CourtShot; speaking?: boolean; night?: boolean; sigil?: string; onReady?: () => void };
 
-export function CourtroomScene({ shot, speaking = false, onReady }: Props) {
+// Where the pendant behind the judge currently appears on screen, for the overlay that flies into it.
+export const sigilAnchor: { get: null | (() => { x: number; y: number; r: number; spin: number }) } = { get: null };
+
+export function CourtroomScene({ shot, speaking = false, night = false, sigil = "", onReady }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const want = useRef({ shot, speaking });
+  const want = useRef({ shot, speaking, night, sigil });
   const [ready, setReady] = useState(false);
-  want.current = { shot, speaking };
+  want.current = { shot, speaking, night, sigil };
 
   useEffect(() => {
     const el = host.current;
@@ -52,7 +56,8 @@ export function CourtroomScene({ shot, speaking = false, onReady }: Props) {
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#8d8b87");
       scene.fog = new THREE.Fog(0x9b9892, 22, 70);
-      scene.add(new THREE.HemisphereLight(0xfff6ea, 0x6a645c, 1.0));
+      const sky = new THREE.HemisphereLight(0xfff6ea, 0x6a645c, 1.0);
+      scene.add(sky);
       const sun = new THREE.DirectionalLight(0xfff4e4, 1.5);
       sun.position.set(14, 12, 2);
       sun.target.position.set(-1.5, 0, 1);
@@ -144,6 +149,26 @@ export function CourtroomScene({ shot, speaking = false, onReady }: Props) {
       }));
       dust.frustumCulled = false;
       scene.add(dust);
+
+      // The symbol of letters behind the judge. Hidden until the first action is completed.
+      const SIGIL_R = 1.8;
+      const sigilCanvas = document.createElement("canvas");
+      sigilCanvas.width = sigilCanvas.height = 1024;
+      const sigilTex = new THREE.CanvasTexture(sigilCanvas);
+      sigilTex.colorSpace = THREE.SRGBColorSpace;
+      const sigilMat = new THREE.MeshBasicMaterial({ map: sigilTex, transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false });
+      // the plane is a little wider than the ring (ring radius = 1/3 of the plane)
+      const pendant = new THREE.Mesh(new THREE.PlaneGeometry(SIGIL_R * 3, SIGIL_R * 3), sigilMat);
+      pendant.position.set(-0.5, 4.5, -8.5);
+      pendant.visible = false;
+      scene.add(pendant);
+      let drawn = "";
+      let spin = 0; // radians turned so far, clockwise
+
+      // Day and night: every light and colour is a blend between the two.
+      let dusk = want.current.night ? 1 : 0;
+      let applied = -1;
+      const blend = (target: InstanceType<typeof THREE.Color>, day: number, dark: number) => target.set(day).lerp(new THREE.Color(dark), dusk);
 
       const camera = new THREE.PerspectiveCamera(40, 1.5, 0.3, 90);
       const fov = (lens: number) => (2 * Math.atan(Math.tan(Math.atan(18 / lens)) / 1.5) * 180) / Math.PI;
@@ -355,6 +380,18 @@ export function CourtroomScene({ shot, speaking = false, onReady }: Props) {
       let last = performance.now();
       let raf = 0;
       let shown = false;
+      // Mouse parallax for the entrance view: where the pointer is (-1 to 1), and the eased value the camera follows.
+      const mouse = { x: 0, y: 0 }, drift = { x: 0, y: 0 };
+      const onPointer = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
+      };
+      const onLeave = () => { mouse.x = 0; mouse.y = 0; };
+      if (!reduce) {
+        window.addEventListener("pointermove", onPointer, { passive: true });
+        document.documentElement.addEventListener("pointerleave", onLeave);
+      }
       const tick = (now: number) => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
@@ -422,10 +459,53 @@ export function CourtroomScene({ shot, speaking = false, onReady }: Props) {
         camera.position.x += Math.sin(t * 0.21) * 0.03 * sway;
         camera.position.y += Math.sin(t * 0.17 + 1) * 0.012 * sway;
         camera.lookAt(look);
+        // Step the camera a little with the mouse while still facing a point deep in the room,
+        // so near benches slide against the far wall. Eases out on the close-up shots.
+        const wide = w.shot === "wide" ? 1 : 0;
+        const ease = 1 - Math.exp(-3 * dt);
+        drift.x += (mouse.x * wide - drift.x) * ease;
+        drift.y += (mouse.y * wide - drift.y) * ease;
+        const ox = drift.x * 0.35, oy = -drift.y * 0.16, pivot = 12;
+        camera.translateX(ox);
+        camera.translateY(oy);
+        camera.rotateY(Math.atan(ox / pivot));
+        camera.rotateX(-Math.atan(oy / pivot));
         camera.fov = fov(lens) * (w.speaking && !reduce ? 0.94 : 1);
         camera.updateProjectionMatrix();
 
-        rayMats.forEach((m, i) => { const base = i < 5 ? 0.6 : 0.32; m.opacity = reduce ? base : base * (0.85 + 0.15 * Math.sin(t * 0.35 + i * 1.7)); });
+        dusk += ((w.night ? 1 : 0) - dusk) * (reduce ? 1 : 1 - Math.exp(-2.5 * dt));
+        if (Math.abs(dusk - applied) > 0.002) {
+          applied = dusk;
+          const mix = (day: number, dark: number) => day + (dark - day) * dusk;
+          blend(scene.background as InstanceType<typeof THREE.Color>, 0x8d8b87, 0x070a14);
+          blend(scene.fog!.color, 0x9b9892, 0x0a0f1e);
+          blend(sky.color, 0xfff6ea, 0x6f86c4);
+          blend(sky.groundColor, 0x6a645c, 0x14121a);
+          blend(sun.color, 0xfff4e4, 0x86a2e6);
+          sky.intensity = mix(1.0, 0.32);
+          sun.intensity = mix(1.5, 0.4);
+          fill.intensity = mix(0.5, 0.12);
+          blend(key.color, 0xfff2e0, 0xffc47a); // at night a warm lamp holds the bench
+          key.intensity = mix(38, 55);
+          renderer.toneMappingExposure = mix(1.0, 0.92);
+          rayMats.forEach((m) => blend(m.color, 0xfff3dc, 0x7f9be6));
+          blend((dust.material as InstanceType<typeof THREE.PointsMaterial>).color, 0xffffff, 0x9fb4f0);
+        }
+        rayMats.forEach((m, i) => { const base = (i < 5 ? 0.6 : 0.32) * (1 - 0.65 * dusk); m.opacity = reduce ? base : base * (0.85 + 0.15 * Math.sin(t * 0.35 + i * 1.7)); });
+
+        const wanted = w.sigil ? `${w.night}|${w.sigil}` : "";
+        if (wanted && wanted !== drawn) {
+          const g = sigilCanvas.getContext("2d")!;
+          g.clearRect(0, 0, 1024, 1024);
+          drawSigil(g, 512, 512, 1024 / 3, w.sigil, w.night);
+          sigilTex.needsUpdate = true;
+          drawn = wanted;
+        }
+        sigilMat.opacity += ((wanted ? 1 : 0) - sigilMat.opacity) * (reduce ? 1 : 1 - Math.exp(-7 * dt));
+        pendant.visible = sigilMat.opacity > 0.01;
+        if (!reduce) spin = (spin + dt * 0.35) % (Math.PI * 2); // one turn about every 18 seconds
+        pendant.rotation.z = -spin;
+        pendant.scale.setScalar(reduce ? 1 : 1 + Math.sin(t * 0.9) * 0.012);
         if (!reduce) {
           for (let i = 0; i < NP; i++) {
             dp[i * 3] += dv[i * 3] * dt;
@@ -442,8 +522,23 @@ export function CourtroomScene({ shot, speaking = false, onReady }: Props) {
       };
       raf = requestAnimationFrame(tick);
 
+      sigilAnchor.get = () => {
+        const box = renderer.domElement.getBoundingClientRect();
+        const screen = (v: InstanceType<typeof THREE.Vector3>) => {
+          v.project(camera);
+          return { x: box.left + ((v.x + 1) / 2) * box.width, y: box.top + ((1 - v.y) / 2) * box.height };
+        };
+        const c = screen(pendant.position.clone());
+        const edge = screen(pendant.position.clone().add(new THREE.Vector3(SIGIL_R, 0, 0)));
+        return { ...c, r: Math.abs(edge.x - c.x), spin };
+      };
+
       cleanup = () => {
+        sigilAnchor.get = null;
+        sigilTex.dispose();
         cancelAnimationFrame(raf);
+        window.removeEventListener("pointermove", onPointer);
+        document.documentElement.removeEventListener("pointerleave", onLeave);
         ro.disconnect();
         scene.traverse((o) => {
           const m = o as unknown as { geometry?: { dispose: () => void }; material?: { dispose: () => void } | { dispose: () => void }[] };

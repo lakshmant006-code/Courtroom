@@ -6,6 +6,7 @@ import { GlassTabs, LensPress } from "@/components/GlassTabs";
 import { GlassSelect } from "@/components/GlassSelect";
 import { EvidenceViewer } from "@/components/EvidenceViewer";
 import { CourtroomScene } from "@/components/CourtroomScene";
+import { ChainSigil, readLetters, type Flight } from "@/components/ChainSigil";
 import { GROUNDS, defenseWouldObject, ground as groundById, groundFromWords, isObjection, type ExamType } from "@/lib/evidence";
 import { examFor, qaFor, review, trialText } from "@/lib/trial";
 
@@ -492,6 +493,35 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
     setDraft((d) => d || `I'm showing you ${e.id}, ${e.title}. `);
   }
 
+  // Ticking an action sends its letters rising into the symbol behind the judge.
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const sigilText = actions.filter((a) => a.done && a.id !== flight?.id).map((a) => a.text).join(" ");
+  const toggleAction = (a: ActionNote, row: HTMLElement | null) => {
+    setActions((cur) => cur.map((x) => (x.id === a.id ? { ...x, done: !x.done } : x)));
+    if (a.done || !row || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setFlight(null); return; }
+    const words = row.querySelector<HTMLElement>(".cr-strike");
+    const letters = words && readLetters(words, a.id);
+    if (!letters) return;
+    setFlight(letters);
+    setShot("wide"); // the view that shows the judge head on
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Light or night, remembered on this device.
+  const [night, setNight] = useState(false);
+  useEffect(() => { setNight(window.localStorage.getItem("cr-theme") === "night"); }, []);
+  useEffect(() => {
+    document.body.style.background = night ? "#0e1016" : "#efefee";
+    document.documentElement.style.colorScheme = night ? "dark" : "light";
+  }, [night]);
+  const toggleNight = () => setNight((v) => { window.localStorage.setItem("cr-theme", v ? "light" : "night"); return !v; });
+  const extras = (
+    <>
+      <button type="button" className="cr-theme cr-pill cr-glass" onClick={toggleNight} aria-pressed={night}>{night ? "☀ Light" : "☾ Night"}</button>
+      {flight && <ChainSigil flight={flight} night={night} onDone={() => setFlight(null)} />}
+    </>
+  );
+
   // Removing an action lets it glide out first, then drops it from the list.
   const [leaving, setLeaving] = useState<string[]>([]);
   const removeAction = (id: string) => {
@@ -520,7 +550,7 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img key={k} src={SHOTS[k].src} alt={shot === k ? SHOTS[k].alt : ""} aria-hidden={shot !== k} className={`cr-shot${shot === k ? " on" : ""}`} />
           ))}
-          <CourtroomScene shot={shot} speaking={onAir} />
+          <CourtroomScene shot={shot} speaking={onAir} night={night} sigil={sigilText} />
           <div className="cr-haze" />
         </div>
       </div>
@@ -575,9 +605,10 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
   // ---- setup ----
   if (!file) {
     return (
-      <div className="cr-page">
+      <div className={`cr-page${night ? " night" : ""}`}>
         <style>{CSS}</style>
         {top}
+        {extras}
         <div className="cr-setup-grid">
           <section className="cr-panel cr-setup" aria-label="New case">
             <h2>New case</h2>
@@ -648,9 +679,10 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
     if (e.who !== "you" && e.kind !== "call" && e.kind !== "evidence" && e.kind !== "excused") speak(e.text, e.who === "defense" ? "defense" : e.who === "judge" ? "judge" : "witness");
   };
   return (
-    <div className="cr-page">
+    <div className={`cr-page${night ? " night" : ""}`}>
       <style>{CSS}</style>
       {top}
+      {extras}
       <div className="cr-grid">
         <section className="cr-panel cr-file" aria-label="Case file">
           <button type="button" className="cr-link" onClick={() => { stopCamera(); hush(); setFile(null); setShot("wide"); setRecent(Object.values(readStore()).sort((a, b) => b.at - a.at)); }}>← All cases</button>
@@ -862,7 +894,7 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
               {actions.map((a) => (
                 <li key={a.id} className={`cr-glide${a.done ? " done" : ""}${leaving.includes(a.id) ? " leaving" : ""}`}>
                   <button type="button" role="checkbox" aria-checked={a.done} aria-label={`Done: ${a.text}`} className="cr-check"
-                    onClick={() => setActions((cur) => cur.map((x) => (x.id === a.id ? { ...x, done: !x.done } : x)))}>
+                    onClick={(e) => toggleAction(a, e.currentTarget.parentElement)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {a.done ? <img className="cr-tick-in" src="/figma/check.svg" alt="" width={9} height={9} /> : <i />}
                   </button>
@@ -1069,6 +1101,39 @@ const CSS = `
   .cr-recent{ display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px; }
   .cr-recent button{ display:flex; flex-direction:column; gap:3px; align-items:flex-start; text-align:left; border:1px solid rgba(255,255,255,0.95); border-radius:10px; padding:12px 14px; background:rgba(255,255,255,0.35); cursor:pointer; font:inherit; color:#000; }
   .cr-recent-title{ font-size:14px; font-weight:700; }
+
+  /* !important: the press effect sets position:relative, which would pull the button out from under the cursor and eat the click. */
+  .cr-theme{ position:fixed !important; left:12px; bottom:12px; z-index:60 !important; backdrop-filter:blur(12px); }
+
+  /* Night: the same page after dark. */
+  .cr-page{ transition:color 500ms ease; }
+  .cr-page.night, .cr-page.night .cr-title h1, .cr-page.night .cr-panel, .cr-page.night .cr-link, .cr-page.night .cr-turn, .cr-page.night .cr-input, .cr-page.night .cr-recent button, .cr-page.night .cr-replay-list button{ color:#ece8e0; }
+  .cr-page.night .cr-who, .cr-page.night .cr-hint, .cr-page.night .cr-inline, .cr-page.night .cr-event, .cr-page.night .cr-x, .cr-page.night .cr-turn.you, .cr-page.night .cr-field, .cr-page.night .cr-toggle, .cr-page.night .cr-suggest button, .cr-page.night .cr-statement, .cr-page.night .cr-composer textarea::placeholder{ color:#aaa49a; }
+  .cr-page.night .cr-pill, .cr-page.night .cr-chip, .cr-page.night .cr-strong, .cr-page.night .cr-composer textarea, .cr-page.night .cr-ground, .cr-page.night .lg-opt{ color:#ece8e0; }
+  .cr-page.night .cr-panel{ background:rgba(255,255,255,0.05); box-shadow:0 2px 10px rgba(0,0,0,0.55); }
+  .cr-page.night .cr-glass, .cr-page.night .lg-pill:not(.lifted) .lg-glass{ background:rgba(40,44,56,0.62) !important; border:1px solid rgba(255,255,255,0.14) !important; box-shadow:0 5px 13px rgba(0,0,0,0.35), inset 0 1px 3px rgba(255,255,255,0.08); }
+  .cr-page.night .cr-field select, .cr-page.night .cr-field textarea{ color:#ece8e0; background:rgba(255,255,255,0.07); border-color:rgba(255,255,255,0.14); }
+  .cr-page.night option{ background:#1b1e27; color:#ece8e0; }
+  .cr-page.night .cr-recent button, .cr-page.night .cr-ground, .cr-page.night .cr-rulecard, .cr-page.night .cr-replay-list li.at button{ background:rgba(255,255,255,0.07); border-color:rgba(255,255,255,0.14); }
+  .cr-page.night .cr-input{ border-bottom-color:rgba(255,255,255,0.18); }
+  .cr-page.night .cr-notes{ border:none; }
+  .cr-page.night .cr-send{ background:rgba(255,255,255,0.16); }
+  .cr-page.night .cr-icon img, .cr-page.night .cr-send img, .cr-page.night .cr-check img{ filter:invert(1) brightness(0.95); }
+  .cr-page.night .cr-eq i, .cr-page.night .cr-bar i{ background:#e4c58a; }
+  .cr-page.night .cr-bar{ background:rgba(255,255,255,0.12); }
+  .cr-page.night .cr-error{ color:#ff9d94; }
+  .cr-page.night .cr-timeline li.disputed, .cr-page.night .cr-flag{ color:#f0a56c; }
+  .cr-page.night .cr-glow{ opacity:0.08; }
+  .cr-page.night .cr-fill, .cr-page.night .cr-shot{ filter:brightness(0.28) saturate(0.8); }
+  .cr-haze{ transition:background 600ms ease; }
+  .cr-page.night .cr-haze{ background:#0e1016; }
+  .cr-page.night [role="dialog"]{ color:#1b1b1b; }
+  .cr-page.night .gs-button{ color:#ece8e0; background:rgba(255,255,255,0.07); border-color:rgba(255,255,255,0.14); }
+  .cr-page.night .gs-chev{ color:#aaa49a; }
+  .cr-page.night .gs-pop{ background:#1d212c; border-color:rgba(255,255,255,0.14); }
+  .cr-page.night .gs-hi{ background:rgba(255,255,255,0.1); box-shadow:none; }
+  .cr-page.night .gs-root .gs-opt{ color:#c9c5be; }
+  .cr-page.night .gs-root .gs-opt.act, .cr-page.night .gs-root .gs-opt.sel, .cr-page.night .gs-tick{ color:#fff; }
 
   .cr-page button:focus-visible, .cr-page a:focus-visible, .cr-field select:focus-visible, .cr-field textarea:focus-visible, .cr-input:focus-visible{ outline:2px solid #4c4c4c; outline-offset:2px; }
   /* Anything that pops in glides out of the edge above it: grows down, sharpens, settles. No bounce. */
