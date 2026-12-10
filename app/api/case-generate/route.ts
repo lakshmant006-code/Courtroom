@@ -3,6 +3,7 @@ import { WRITING_STYLE, tidyDashes } from "@/lib/writingStyle";
 import { complete, credentialsHint } from "@/lib/ai";
 import { CASE_BLUEPRINTS, CASE_DIFFICULTY, REGISTRY_RULES, pickSources, sourcesBlock } from "@/lib/lawSources";
 import { HOTSPOTS, jsonFrom, readCase } from "@/lib/caseFile";
+import { reserveCase } from "@/lib/billing";
 
 export const maxDuration = 300;
 
@@ -41,14 +42,19 @@ export async function POST(request: Request) {
     TRIAL_SHAPE + "}." +
     (sources.length ? `\n\n${sourcesBlock(sources)}\nUse these only as background on where the law lives; do not cite cases or sections you are not sure exist.` : "");
 
+  const allowance = await reserveCase();
+  if ("denied" in allowance) return allowance.denied;
+
   try {
     const answer = tidyDashes(await complete({ system, prompt, maxTokens: 32000, timeoutMs: 280_000 }));
     const raw = jsonFrom(answer);
     const file = raw ? readCase(raw, { id: crypto.randomUUID(), role, sources: sources.map((s) => ({ name: s.name, url: s.url })) }) : null;
+    if (!file) await allowance.refund();
     if (!file) return NextResponse.json({ error: "The AI didn't return a usable case. Try again." }, { status: 502 });
     return NextResponse.json({ case: file });
   } catch (error) {
     console.error("case generate failed", error);
+    await allowance.refund().catch(() => {});
     return NextResponse.json({ error: credentialsHint(error) ?? "Couldn't write the case right now. Please try again." }, { status: 502 });
   }
 }

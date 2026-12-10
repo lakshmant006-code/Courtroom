@@ -26,6 +26,6 @@ export async function complete({ system, prompt, maxTokens, timeoutMs }: { syste
 export function credentialsHint(error: unknown): string | null {
   const text = error instanceof Error ? `${error.name} ${error.message}` : "";
   if (/credit balance/i.test(text)) return "The Claude account behind this key has no API credits. Add credits under Plans & Billing at platform.claude.com, then try again.";
-  if (/authentication method|api.?key|401/i.test(text)) return "The server has no working Claude sign-in. Run `ant auth login`, or put ANTHROPIC_API_KEY in case-room/.env.local, then restart the app.";
+  if (/authentication method|api.?key|401/i.test(text)) return "The server has no working Claude sign-in. Locally, run `ant auth login` or put ANTHROPIC_API_KEY in case-room/.env.local and restart. On Vercel, add ANTHROPIC_API_KEY under Project Settings, Environment Variables, then redeploy.";
   return null;
 }

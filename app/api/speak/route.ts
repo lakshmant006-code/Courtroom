@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
+import { billingEnabled } from "@/lib/billing";
 
 // Text to speech for the courtroom through ElevenLabs. The key stays on the server (ELEVENLABS_API_KEY).
 // Without a key this answers 501 and the page falls back to the browser's own voices.
@@ -12,6 +14,8 @@ const VOICES: Record<string, string> = {
 export async function POST(request: Request) {
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key) return NextResponse.json({ error: "No ElevenLabs key set." }, { status: 501 });
+  // The voices cost money, so only signed-in students get them; others hear the browser's own.
+  if (billingEnabled && !(await auth()).userId) return NextResponse.json({ error: "Sign in for voices." }, { status: 401 });
   const body = await request.json().catch(() => ({}));
   const voice = typeof body.who === "string" ? VOICES[body.who] : undefined;
   const text = typeof body.text === "string" ? body.text.replace(/\s+/g, " ").trim().slice(0, 1200) : "";

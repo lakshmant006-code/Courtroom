@@ -226,6 +226,7 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
         body: JSON.stringify({ blueprintId: blueprintId === "own" ? "" : blueprintId, custom, difficulty, state, role }),
       });
       const data = await res.json().catch(() => ({}));
+      window.dispatchEvent(new Event("billing:changed"));
       if (!res.ok || !data.case) throw new Error(data.error ?? "Couldn't write the case.");
       const c = data.case as CaseFile;
       open({ file: c, turns: c.defenseOpening ? [{ who: "defense", text: c.defenseOpening }] : [], actions: c.tasks.map((t) => ({ id: crypto.randomUUID(), text: t, done: false })), notes: "", feedback: null, at: Date.now() }, true);
@@ -905,6 +906,8 @@ const CSS = `
   html::-webkit-scrollbar, body::-webkit-scrollbar, .cr-page *::-webkit-scrollbar{ display:none; width:0; height:0; }
   .cr-page{ position:relative; max-width:1440px; margin:0 auto; padding-bottom:64px; color:#000; font-family:'Satoshi', system-ui, -apple-system, 'Segoe UI', sans-serif; }
   .cr-top{ position:relative; width:100%; aspect-ratio:1440 / 717; min-height:420px; }
+  /* On a desktop screen the stage stops short of the fold, so the panels below peek into view. */
+  @media (min-width: 761px){ .cr-top{ max-height:max(420px, calc(100dvh - 210px)); } }
 
   /* The stage: glow behind, then the shots seen through the blurred blob mask, with a white haze at the foot. */
   .cr-hero{ position:absolute; inset:0; pointer-events:none; }
