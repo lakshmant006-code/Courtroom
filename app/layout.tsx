@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { BillingBar } from "@/components/BillingBar";
 import { billingEnabled, clerkEnabled } from "@/lib/billing";
 
 export const metadata: Metadata = { title: "Case room", description: "Argue a fictional case in the 3D courtroom." };
+
+// Google Analytics loads only when a measurement ID (G-XXXXXXXXXX) is set.
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </ClerkProvider>
         ) : children}
       </body>
+      {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>
   );
 }
