@@ -1,17 +1,19 @@
 import { NextResponse } from "next/server";
 import { WRITING_STYLE, tidyDashes } from "@/lib/writingStyle";
-import { localJson, LocalModelError, LOCAL_MODEL } from "@/lib/local";
+import { signedOut, talkJson, TalkError, TALK_MODEL } from "@/lib/talk";
 import { REGISTRY_RULES } from "@/lib/lawSources";
 import { caseBrief, readCase, type CaseFile, type DebateTurn } from "@/lib/caseFile";
 
 export const maxDuration = 180;
 
-// The defense lawyer (the barrister in the well) and the judge's ruling. Both run on a local
-// model from the case file alone: no API credits are used after the case is written.
+// The defense lawyer (the barrister in the well) and the judge's ruling. Both answer from the
+// case file alone.
 const tidy = (v: unknown, max: number) => tidyDashes(String(v ?? "")).replace(/\s+/g, " ").trim().slice(0, max);
 const strings = (v: unknown, n: number, max: number) => (Array.isArray(v) ? v : []).map((x) => tidy(x, max)).filter(Boolean).slice(0, n);
 
 export async function POST(request: Request) {
+  const denied = await signedOut();
+  if (denied) return denied;
   const body = await request.json().catch(() => ({}));
   const raw = body.case && typeof body.case === "object" ? (body.case as Record<string, unknown>) : null;
   const file: CaseFile | null = raw ? readCase(raw, { id: String(raw.id ?? ""), role: String(raw.role ?? "Counsel for the plaintiff").slice(0, 60), sources: [] }) : null;
@@ -41,21 +43,21 @@ export async function POST(request: Request) {
       `"incorrect" lists the student's legal arguments or statements that were wrong under the case's rules, each quoting a few of the student's words and saying why (may be empty). Keep every item short.`;
 
   try {
-    const out = await localJson({ system, prompt, maxTokens: mode === "reply" ? 400 : 900, timeoutMs: 170_000 });
+    const out = await talkJson({ system, prompt, maxTokens: mode === "reply" ? 400 : 900, timeoutMs: 170_000 });
     if (mode === "reply") {
       const reply = tidy(out.reply, 1800);
-      if (!reply) throw new LocalModelError("The local model gave an empty answer. Try again.");
-      return NextResponse.json({ reply, actions: strings(out.actions, 3, 200), model: LOCAL_MODEL });
+      if (!reply) throw new TalkError("The defense had nothing to say. Try again.");
+      return NextResponse.json({ reply, actions: strings(out.actions, 3, 200), model: TALK_MODEL });
     }
     const scores = (Array.isArray(out.scores) ? out.scores : [])
       .map((s) => { const r = (s ?? {}) as Record<string, unknown>; return { area: tidy(r.area, 40), score: Math.max(1, Math.min(5, Math.round(Number(r.score) || 0))), note: tidy(r.note, 240) }; })
       .filter((s) => s.area)
       .slice(0, 6);
-    if (!scores.length) throw new LocalModelError("The local model didn't score the debate. Try again.");
+    if (!scores.length) throw new TalkError("The court didn't score the debate. Try again.");
     return NextResponse.json({ feedback: { ruling: tidy(out.ruling, 400).replace(/^["“”']+|["“”']+$/g, ""), scores, strengths: strings(out.strengths, 5, 240), improve: strings(out.improve, 5, 240), missed: strings(out.missed, 5, 240), incorrect: strings(out.incorrect, 5, 300) } });
   } catch (error) {
     console.error("case debate failed", error);
-    const message = error instanceof LocalModelError ? error.message : mode === "reply" ? "The defense couldn't answer right now. Try again." : "The court couldn't grade the debate right now. Try again.";
+    const message = error instanceof TalkError ? error.message : mode === "reply" ? "The defense couldn't answer right now. Try again." : "The court couldn't grade the debate right now. Try again.";
     return NextResponse.json({ error: message }, { status: 502 });
   }
 }

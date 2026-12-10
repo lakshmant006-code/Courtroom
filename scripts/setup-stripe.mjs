@@ -1,4 +1,4 @@
-// Creates the two prices in your Stripe sandbox and prints the lines to add to .env.local.
+// Creates the monthly price in your Stripe sandbox and prints the line to add to .env.local.
 // Run:  node --env-file=.env.local scripts/setup-stripe.mjs
 import Stripe from "stripe";
 
@@ -15,8 +15,7 @@ async function price(lookupKey, productName, params) {
   return created.id;
 }
 
-// Change the amounts here (in cents) before the first run.
+// Change the amount here (in cents) before the first run.
 const monthly = await price("caseroom_monthly", "Case Room Pro", { unit_amount: 1200, recurring: { interval: "month" } });
-const pack = await price("caseroom_pack5", "Case Room 5-case pack", { unit_amount: 500 });
 
-console.log(`\nSTRIPE_PRICE_MONTHLY=${monthly}\nSTRIPE_PRICE_PACK=${pack}`);
+console.log(`\nSTRIPE_PRICE_MONTHLY=${monthly}`);

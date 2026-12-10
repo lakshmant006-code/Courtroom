@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { tidyDashes } from "@/lib/writingStyle";
-import { localJson, LocalModelError } from "@/lib/local";
+import { signedOut, talkJson, TalkError } from "@/lib/talk";
 import { caseBrief, readCase, witnessBrief, type CaseFile, type Witness } from "@/lib/caseFile";
 import { ground, groundFromWords, ruleText, screen, type ExamType } from "@/lib/evidence";
 
 export const maxDuration = 180;
 
-// The trial, run on the local model from the case file alone (no API credits):
+// The trial, answered from the case file alone:
 //   answer    a witness answers a question, knowing only what that witness experienced
 //   examine   the defense asks its next question of a witness
 //   objection the judge rules on an objection, quoting the Federal Rule of Evidence relied on
@@ -14,6 +14,8 @@ const tidy = (v: unknown, max: number) => tidyDashes(String(v ?? "")).replace(/\
 type QA = { by: "you" | "defense"; q: string; a: string };
 
 export async function POST(request: Request) {
+  const denied = await signedOut();
+  if (denied) return denied;
   const body = await request.json().catch(() => ({}));
   const raw = body.case && typeof body.case === "object" ? (body.case as Record<string, unknown>) : null;
   const file: CaseFile | null = raw ? readCase(raw, { id: String(raw.id ?? ""), role: String(raw.role ?? "").slice(0, 60), sources: [] }) : null;
@@ -41,7 +43,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unknown request." }, { status: 400 });
   } catch (error) {
     console.error("case trial failed", error);
-    return NextResponse.json({ error: error instanceof LocalModelError ? error.message : "The court couldn't continue right now. Try again." }, { status: 502 });
+    return NextResponse.json({ error: error instanceof TalkError ? error.message : "The court couldn't continue right now. Try again." }, { status: 502 });
   }
 }
 
@@ -69,10 +71,10 @@ async function answer(file: CaseFile, w: Witness, exam: ExamType, question: stri
     (exhibits.length ? `\n\nCounsel is showing you:\n${exhibits.map((e) => `${e.id} ${e.title}:\n${e.content}`).join("\n\n")}` : "") +
     (history.length ? `\n\nYour testimony so far:\n${transcriptOf(history, w)}` : "") +
     `\n\n${by === "you" ? "STUDENT" : "DEFENSE"} ASKS: ${question}\n\nReply with JSON only: {"answer": "what you say"}`;
-  const out = await localJson({ system, prompt, maxTokens: 220, timeoutMs: 120_000 });
-  // The local model sometimes trails JSON or code fences after the answer; keep only the spoken words.
+  const out = await talkJson({ system, prompt, maxTokens: 220, timeoutMs: 120_000 });
+  // Keep only the spoken words, in case JSON or code fences trail the answer.
   const said = tidy(out.answer, 700).replace(/\s*(["”']?\s*[}{\]]|`{3})[\s\S]*$/, "").replace(/^["“”']+|["“”']+$/g, "").trim();
-  if (!said) throw new LocalModelError("The witness didn't answer. Ask again.");
+  if (!said) throw new TalkError("The witness didn't answer. Ask again.");
   return { answer: said };
 }
 
@@ -91,7 +93,7 @@ async function examine(file: CaseFile, w: Witness, exam: ExamType, history: QA[]
     `${caseBrief(file)}\n\nWITNESS ON THE STAND: ${w.id} ${w.name}, ${w.role}.` +
     (history.length ? `\n\nTestimony so far:\n${transcriptOf(history, w)}` : "") +
     `\n\nYou have asked ${mine.length} of at most 3 questions. Reply with JSON only: {"question": "your next question", "improper": "none or one of ${IMPROPER.join(", ")}", "done": false}. Set "done" true with an empty question if you have nothing useful left.`;
-  const out = await localJson({ system, prompt, maxTokens: 160, timeoutMs: 120_000 });
+  const out = await talkJson({ system, prompt, maxTokens: 160, timeoutMs: 120_000 });
   const question = tidy(out.question, 400);
   const label = String(out.improper ?? "none");
   return { question, improper: (IMPROPER as readonly string[]).includes(label) ? label : null, done: Boolean(out.done) || !question };
@@ -124,7 +126,7 @@ async function rule(o: { file: CaseFile; witness: Witness | null; exam: ExamType
     `A wording check rates this question ${p >= 0.7 ? "likely improper" : p >= 0.4 ? "possibly improper" : "unlikely to be improper"} on this ground. Overrule unless the question clearly does what the rule forbids.\n\n` +
     `Reply with JSON only: {"words": "the exact words of the question that break the rule, copied from it, or empty if none do", "sustained": true or false, "reason": "one short sentence a judge would say from the bench, naming why, without citing rule or subsection numbers"}`;
   try {
-    const out = await localJson({ system, prompt, maxTokens: 160, timeoutMs: 90_000 });
+    const out = await talkJson({ system, prompt, maxTokens: 160, timeoutMs: 90_000 });
     let sustained = typeof out.sustained === "boolean" ? out.sustained : /^(true|yes|sustain)/i.test(String(out.sustained));
     // A sustained objection has to point at something in the question. Where the wording check is
     // reliable (form objections), it has to agree as well.
@@ -140,7 +142,7 @@ async function rule(o: { file: CaseFile; witness: Witness | null; exam: ExamType
     const fallback = sustained ? `The question is improper: ${g.label.toLowerCase()}.` : "The question is proper as asked.";
     return decide(sustained, reason && said === sustained ? reason : fallback);
   } catch {
-    // If the local model is unavailable, rule on the wording alone.
+    // If no answer comes back, rule on the wording alone.
     return decide(p >= 0.5, p >= 0.5 ? "The question is improper under the rule." : "The question is proper.");
   }
 }

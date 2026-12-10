@@ -18,6 +18,8 @@ export type Witness = {
   side: "client" | "opposing" | "neutral";
   bio: string;
   demeanor: string;
+  /** Which kind of model stands in for them in the courtroom. Older saved cases may not have it. */
+  gender?: "woman" | "man";
   /** Their earlier signed statement, first person. Usable to impeach them (Rule 613). */
   statement: string;
   /** First-person things they personally experienced. */
@@ -168,6 +170,7 @@ function readTrial(raw: Record<string, unknown>): Pick<CaseFile, "witnesses" | "
     side: (["client", "opposing", "neutral"].includes(String(w.side)) ? w.side : "neutral") as Witness["side"],
     bio: str(w.bio, 300),
     demeanor: str(w.demeanor, 200),
+    gender: (w.gender === "woman" || w.gender === "man" ? w.gender : undefined) as Witness["gender"],
     statement: str(w.statement, 1200),
     knows: list(w.knows, 10, 260),
     believes: list(w.believes, 4, 220),
@@ -234,4 +237,25 @@ export function caseBrief(c: CaseFile): string {
     `Issues the case raises (instructor only): ${c.issues.join("; ")}`,
     `Defense opening position: ${c.defenseOpening}`,
   ].filter(Boolean).join("\n\n");
+}
+
+/**
+ * Whether a witness is a woman or a man: as the case says, or else from the pronouns the case file
+ * uses for them (their bio and demeanor, and sentences that name them). Null when it never says.
+ */
+export function witnessGender(w: Witness, file: CaseFile): "woman" | "man" | null {
+  if (w.gender) return w.gender;
+  const count = (text: string) => (text.match(/\b(she|her|hers|herself|ms|mrs)\b/gi)?.length ?? 0) - (text.match(/\b(he|him|his|himself|mr)\b/gi)?.length ?? 0);
+  let score = count(`${w.bio} ${w.demeanor}`);
+  if (!score) {
+    const names = w.name.split(/\s+/).filter((n) => n.length > 2 && !/^(dr|mr|mrs|ms|officer|detective)\.?$/i.test(n));
+    const text = [file.client, ...file.facts.map((f) => f.text), ...(file.witnesses ?? []).flatMap((x) => [x.bio, x.statement, ...x.knows]), file.defenseOpening, ...(file.evidence ?? []).map((e) => e.content)].join(". ");
+    // "Ms. Raman" settles it; otherwise weigh the sentences that name them
+    for (const n of names) {
+      if (new RegExp(`\\b(Ms|Mrs)\\.? ${n}\\b`).test(text)) return "woman";
+      if (new RegExp(`\\bMr\\.? ${n}\\b`).test(text)) return "man";
+    }
+    score = text.split(/(?<=[.!?])\s+/).filter((line) => names.some((n) => line.includes(n))).reduce((sum, line) => sum + Math.sign(count(line)), 0);
+  }
+  return score > 0 ? "woman" : score < 0 ? "man" : null;
 }

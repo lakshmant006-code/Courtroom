@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { drawSigil } from "@/lib/sigil";
+import { rig, type Person } from "@/lib/standing";
 
 // The live courtroom: public/scenes/courtroom.glb (modelled in Blender, courtroom.blend) rendered with
 // three.js. The camera glides between the same four shots the site cuts to, so whoever has the floor is
 // framed. The still images under it are the poster until the model has loaded, and the fallback if WebGL
 // isn't available.
 
-export type CourtShot = "wide" | "you" | "defense" | "judge";
+export type CourtShot = "wide" | "you" | "defense" | "judge" | "witness";
 
 // Exported from the Blender cameras (Shot_*), converted to three.js axes (Y up).
 const SHOTS: Record<CourtShot, { pos: [number, number, number]; dir: [number, number, number]; lens: number }> = {
@@ -16,18 +17,33 @@ const SHOTS: Record<CourtShot, { pos: [number, number, number]; dir: [number, nu
   you: { pos: [2.7, 1.95, 0.6], dir: [-0.442, -0.032, -0.896], lens: 24 },
   defense: { pos: [1.5, 1.6, -4.8], dir: [-0.94, 0.075, 0.34], lens: 38 },
   judge: { pos: [0.5, 1.82, -4.4], dir: [-0.321, 0.3, -0.899], lens: 50 },
+  witness: { pos: [0.9, 2.15, -0.7], dir: [0.45, -0.14, -0.88], lens: 30 },
 };
 
-type Props = { shot: CourtShot; speaking?: boolean; night?: boolean; sigil?: string; onReady?: () => void };
+type Props = { shot: CourtShot; speaking?: boolean; night?: boolean; sigils?: { kind: number; text: string }[];
+  /** Which witness is on the stand (their place in the case's list), or null. */
+  witness?: number | null;
+  /** True while an exhibit is being looked at: someone brings it forward. */
+  evidence?: boolean;
+  onReady?: () => void };
 
-// Where the pendant behind the judge currently appears on screen, for the overlay that flies into it.
-export const sigilAnchor: { get: null | (() => { x: number; y: number; r: number; spin: number }) } = { get: null };
+// Where each symbol currently appears on screen, for the overlay that flies into it.
+export const sigilAnchor: { get: null | ((kind: number) => { x: number; y: number; r: number; spin: number }) } = { get: null };
 
-export function CourtroomScene({ shot, speaking = false, night = false, sigil = "", onReady }: Props) {
+// One place per kind of symbol: the first behind the judge, the rest around.
+const SIGIL_PLACES: { at: [number, number, number]; r: number }[] = [
+  { at: [-0.5, 4.5, -8.5], r: 1.7 },
+  { at: [-4.3, 3.9, -8.5], r: 1.15 },
+  { at: [3.3, 3.9, -8.5], r: 1.15 },
+  { at: [-3.1, 6.9, -8.5], r: 1.05 },
+  { at: [2.1, 6.9, -8.5], r: 1.05 },
+];
+
+export function CourtroomScene({ shot, speaking = false, night = false, sigils = [], witness = null, evidence = false, onReady }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const want = useRef({ shot, speaking, night, sigil });
+  const want = useRef({ shot, speaking, night, sigils, witness, evidence });
   const [ready, setReady] = useState(false);
-  want.current = { shot, speaking, night, sigil };
+  want.current = { shot, speaking, night, sigils, witness, evidence };
 
   useEffect(() => {
     const el = host.current;
@@ -150,19 +166,20 @@ export function CourtroomScene({ shot, speaking = false, night = false, sigil = 
       dust.frustumCulled = false;
       scene.add(dust);
 
-      // The symbol of letters behind the judge. Hidden until the first action is completed.
-      const SIGIL_R = 1.8;
-      const sigilCanvas = document.createElement("canvas");
-      sigilCanvas.width = sigilCanvas.height = 1024;
-      const sigilTex = new THREE.CanvasTexture(sigilCanvas);
-      sigilTex.colorSpace = THREE.SRGBColorSpace;
-      const sigilMat = new THREE.MeshBasicMaterial({ map: sigilTex, transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false });
-      // the plane is a little wider than the ring (ring radius = 1/3 of the plane)
-      const pendant = new THREE.Mesh(new THREE.PlaneGeometry(SIGIL_R * 3, SIGIL_R * 3), sigilMat);
-      pendant.position.set(-0.5, 4.5, -8.5);
-      pendant.visible = false;
-      scene.add(pendant);
-      let drawn = "";
+      // The symbols of letters behind the judge. Each stays hidden until its action is completed.
+      const symbols = SIGIL_PLACES.map(({ at, r }) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 768;
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false });
+        // the plane is a little wider than the symbol (radius = 1/3 of the plane)
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(r * 3, r * 3), mat);
+        mesh.position.set(...at);
+        mesh.visible = false;
+        scene.add(mesh);
+        return { canvas, tex, mat, mesh, r, drawn: "" };
+      });
       let spin = 0; // radians turned so far, clockwise
 
       // Day and night: every light and colour is a blend between the two.
@@ -279,6 +296,7 @@ export function CourtroomScene({ shot, speaking = false, night = false, sigil = 
           }
         });
         gltf.scene.traverse((o) => {
+          if (o.name === "M_ThroneWings") o.visible = false; // no slab over the judge
           if (o.name === "geometry_0" || o.name === "JudgeSovereign") { judge = o; judgeY = o.scale.y; }
           const mesh = o as InstanceType<typeof THREE.Mesh>;
           const mat = mesh.material as InstanceType<typeof THREE.MeshStandardMaterial> | undefined;
@@ -294,6 +312,54 @@ export function CourtroomScene({ shot, speaking = false, night = false, sigil = 
         renderer.domElement.remove();
         return;
       }
+
+      // People in the public seats. audience.glb holds ten sitters, each with its back at the origin,
+      // the seat of its thighs at height 0, facing +z. Not awaited: the courtroom shows without them.
+      void new GLTFLoader().loadAsync("/scenes/audience.glb?v=1").then((gltf) => {
+        if (stop) return;
+        const people = gltf.scene.children;
+        let seed = 7;
+        const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+        let last = -1;
+        const seat = (x: number, y: number, z: number, facing: number) => {
+          let pick = Math.floor(random() * people.length);
+          if (pick === last) pick = (pick + 3) % people.length; // no twins side by side
+          last = pick;
+          const person = people[pick].clone();
+          person.position.set(x, y, z);
+          person.rotation.y = facing + (random() - 0.5) * 0.12;
+          scene.add(person);
+        };
+        // the pews, facing the judge
+        for (let row = 0; row < 6; row++) {
+          for (const from of [-6.65, 1.05]) {
+            for (let i = 0; i < 7; i++) {
+              if (random() < 0.62) seat(from + i * 0.76 + (random() - 0.5) * 0.1, 0.5, 2.78 + row * 1.15, Math.PI);
+            }
+          }
+        }
+        // the side tiers, facing the middle of the room
+        for (let tier = 0; tier < 3; tier++) {
+          for (let z = 5; z >= -7; z--) {
+            if (random() < 0.4) seat(-9.1 - tier * 0.9, 0.78 + tier * 0.55, z, Math.PI / 2);
+            if (random() < 0.4) seat(8.1 + tier * 0.9, 0.78 + tier * 0.55, z, -Math.PI / 2);
+          }
+        }
+      }).catch(() => { /* empty seats are fine */ });
+
+      // Four people who can be called forward. Loaded in the background; rigged in lib/standing.
+      let people: Person[] = [];
+      void new GLTFLoader().loadAsync("/scenes/standing.glb?v=1").then((gltf) => {
+        if (stop) return;
+        people = gltf.scene.children.map((o) => rig(THREE, o as InstanceType<typeof THREE.Mesh>));
+        people.forEach((p) => scene.add(p.root));
+      }).catch(() => { /* the trial still works without them */ });
+      let onStand: Person | null = null;
+      let bearer: Person | null = null;
+      let bearerUntil = 0;
+      // the two routes stay more than a body width from where the other person stands
+      const TO_STAND: [number, number, number][] = [[-0.5, 0, -0.4], [1.0, 0, -1.9], [2.7, 0, -3.0], [4.0, 0, -4.4], [4.9, 0, -4.8], [4.95, 0.6, -5.65], [4.25, 0.6, -5.65]];
+      const TO_WELL: [number, number, number][] = [[-0.5, 0, 0.2], [0.1, 0, -2.2], [1.15, 0, -3.55]];
 
       // The defense lawyer is a rigged model; he paces the well using his own walk cycle.
       let lawyer: InstanceType<typeof THREE.Object3D> | null = null;
@@ -453,6 +519,23 @@ export function CourtroomScene({ shot, speaking = false, night = false, sigil = 
 
         // A slow drift keeps the room alive; a touch of push-in while someone is speaking.
         const t = now / 1000;
+        if (people.length) {
+          // One person walks at a time, so nobody passes through anybody else.
+          const free = () => !people.some((p) => p.moving);
+          const called = w.witness === null ? null : people[w.witness % people.length];
+          if (onStand && onStand !== called && free()) { onStand.leave(reduce); onStand = null; }
+          if (bearer && bearer === called && free()) { bearer.leave(reduce); bearer = null; }
+          if (called && !onStand && !called.busy && free()) { called.enter(TO_STAND, -0.5, false, reduce); onStand = called; }
+          if (w.evidence) bearerUntil = t + 12;
+          if (t < bearerUntil && !bearer && (!called || onStand) && free()) {
+            bearer = people.find((p) => p !== called && p !== onStand && !p.busy) ?? null;
+            bearer?.enter(TO_WELL, 0.35, true, reduce);
+          } else if (bearer && t >= bearerUntil && free()) {
+            bearer.leave(reduce);
+            bearer = null;
+          }
+          people.forEach((p) => p.update(dt, t));
+        }
         const sway = reduce ? 0 : 1;
         look.copy(pos).add(dir);
         camera.position.copy(pos);
@@ -493,19 +576,22 @@ export function CourtroomScene({ shot, speaking = false, night = false, sigil = 
         }
         rayMats.forEach((m, i) => { const base = (i < 5 ? 0.6 : 0.32) * (1 - 0.65 * dusk); m.opacity = reduce ? base : base * (0.85 + 0.15 * Math.sin(t * 0.35 + i * 1.7)); });
 
-        const wanted = w.sigil ? `${w.night}|${w.sigil}` : "";
-        if (wanted && wanted !== drawn) {
-          const g = sigilCanvas.getContext("2d")!;
-          g.clearRect(0, 0, 1024, 1024);
-          drawSigil(g, 512, 512, 1024 / 3, w.sigil, w.night);
-          sigilTex.needsUpdate = true;
-          drawn = wanted;
-        }
-        sigilMat.opacity += ((wanted ? 1 : 0) - sigilMat.opacity) * (reduce ? 1 : 1 - Math.exp(-7 * dt));
-        pendant.visible = sigilMat.opacity > 0.01;
         if (!reduce) spin = (spin + dt * 0.35) % (Math.PI * 2); // one turn about every 18 seconds
-        pendant.rotation.z = -spin;
-        pendant.scale.setScalar(reduce ? 1 : 1 + Math.sin(t * 0.9) * 0.012);
+        symbols.forEach((sym, kind) => {
+          const mine = w.sigils.filter((x) => x.kind === kind).map((x) => x.text).join(" ");
+          const wanted = mine ? `${w.night}|${mine}` : "";
+          if (wanted && wanted !== sym.drawn) {
+            const g = sym.canvas.getContext("2d")!;
+            g.clearRect(0, 0, 768, 768);
+            drawSigil(g, 384, 384, 256, mine, w.night, kind);
+            sym.tex.needsUpdate = true;
+            sym.drawn = wanted;
+          }
+          sym.mat.opacity += ((wanted ? 1 : 0) - sym.mat.opacity) * (reduce ? 1 : 1 - Math.exp(-7 * dt));
+          sym.mesh.visible = sym.mat.opacity > 0.01;
+          sym.mesh.rotation.z = kind % 2 ? spin : -spin; // neighbours turn opposite ways
+          sym.mesh.scale.setScalar(reduce ? 1 : 1 + Math.sin(t * 0.9 + kind) * 0.012);
+        });
         if (!reduce) {
           for (let i = 0; i < NP; i++) {
             dp[i * 3] += dv[i * 3] * dt;
@@ -522,20 +608,21 @@ export function CourtroomScene({ shot, speaking = false, night = false, sigil = 
       };
       raf = requestAnimationFrame(tick);
 
-      sigilAnchor.get = () => {
+      sigilAnchor.get = (kind: number) => {
+        const sym = symbols[kind % symbols.length];
         const box = renderer.domElement.getBoundingClientRect();
         const screen = (v: InstanceType<typeof THREE.Vector3>) => {
           v.project(camera);
           return { x: box.left + ((v.x + 1) / 2) * box.width, y: box.top + ((1 - v.y) / 2) * box.height };
         };
-        const c = screen(pendant.position.clone());
-        const edge = screen(pendant.position.clone().add(new THREE.Vector3(SIGIL_R, 0, 0)));
-        return { ...c, r: Math.abs(edge.x - c.x), spin };
+        const c = screen(sym.mesh.position.clone());
+        const edge = screen(sym.mesh.position.clone().add(new THREE.Vector3(sym.r, 0, 0)));
+        return { ...c, r: Math.abs(edge.x - c.x), spin: kind % 2 ? -spin : spin };
       };
 
       cleanup = () => {
         sigilAnchor.get = null;
-        sigilTex.dispose();
+        symbols.forEach((sym) => sym.tex.dispose());
         cancelAnimationFrame(raf);
         window.removeEventListener("pointermove", onPointer);
         document.documentElement.removeEventListener("pointerleave", onLeave);

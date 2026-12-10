@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
 // The trial half of the case: who testifies, what they know, the exhibits and where accounts collide.
 const TRIAL_SHAPE =
-  `"witnesses": [{"id": "W1", "name": "fictional full name", "role": "who they are in the story", "side": "client | opposing | neutral", ` +
+  `"witnesses": [{"id": "W1", "name": "fictional full name", "role": "who they are in the story", "gender": "woman | man", "side": "client | opposing | neutral", ` +
   `"bio": "1 sentence", "demeanor": "how they talk on the stand, 1 sentence", "statement": "their earlier signed statement in first person, 3 to 5 sentences, which may differ from what they say on the stand", ` +
   `"knows": ["first-person things they personally saw, heard or did, with dates, 5 to 8"], "believes": ["honest beliefs or spin that may be wrong, 1 to 3"], ` +
   `"doesNotKnow": ["topics they have no personal knowledge of, 2 to 4"], "hides": ["what they would rather not admit unless confronted, 0 to 2"]}] ` +

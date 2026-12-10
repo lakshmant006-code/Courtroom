@@ -5,7 +5,7 @@ import { SignInButton, UserButton } from "@clerk/nextjs";
 
 type Status = { signedIn?: boolean; subscribed?: boolean; freeLeft?: number; credits?: number; hasCustomer?: boolean };
 
-// Bottom-right corner (the camera buttons own the top): sign in, what's left, and the two ways to pay.
+// Bottom-right corner (the camera buttons own the top): sign in, what's left, and the monthly plan.
 export function BillingBar() {
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,11 +26,23 @@ export function BillingBar() {
     return () => { window.removeEventListener("billing:changed", load); window.clearTimeout(later); };
   }, [load]);
 
-  async function go(path: string, plan?: "monthly" | "pack") {
+  // The count shows for a few seconds on arrival and whenever it changes, then gets out of the way.
+  // Pointing at the account picture brings it back.
+  const [fresh, setFresh] = useState(true);
+  const [near, setNear] = useState(false);
+  const left = (status?.freeLeft ?? 0) + (status?.credits ?? 0);
+  useEffect(() => {
+    if (!status) return;
+    setFresh(true);
+    const hide = window.setTimeout(() => setFresh(false), 6000);
+    return () => window.clearTimeout(hide);
+  }, [status?.signedIn, status?.subscribed, left, note]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function go(path: string) {
     setBusy(true);
     setNote("");
     try {
-      const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
+      const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" } });
       const data = await res.json().catch(() => ({}));
       if (!data.url) throw new Error(data.error ?? "Something went wrong.");
       window.location.assign(data.url);
@@ -41,10 +53,12 @@ export function BillingBar() {
   }
 
   if (!status) return null;
-  const left = (status.freeLeft ?? 0) + (status.credits ?? 0);
+  // with nothing left, the ways to pay stay put
+  const show = fresh || near || busy || (!status.subscribed && left === 0);
 
   return (
-    <nav className="bb" aria-label="Your plan">
+    <nav className="bb" aria-label="Your plan" onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)}
+      onFocus={() => setNear(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setNear(false); }}>
       <style>{`
         .bb{ position:fixed; bottom:12px; right:12px; z-index:60; display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px; max-width:calc(100vw - 24px); font-size:13px; }
         .bb span, .bb button{ background:rgba(255,255,255,.82); border:1px solid rgba(0,0,0,.08); border-radius:999px; padding:7px 13px; backdrop-filter:blur(12px); }
@@ -52,19 +66,18 @@ export function BillingBar() {
         .bb button:hover{ background:#fff; }
         .bb button:disabled{ opacity:.6; cursor:default; }
       `}</style>
-      {note && <span role="status">{note}</span>}
+      {note && show && <span role="status">{note}</span>}
       {!status.signedIn ? (
         <SignInButton mode="modal"><button type="button">Sign in</button></SignInButton>
       ) : (
         <>
-          <span>{status.subscribed ? "Pro" : `${left} ${left === 1 ? "case" : "cases"} left`}</span>
-          {!status.subscribed && (
+          {show && (
             <>
-              <button type="button" disabled={busy} onClick={() => go("/api/billing/checkout", "monthly")}>Subscribe</button>
-              <button type="button" disabled={busy} onClick={() => go("/api/billing/checkout", "pack")}>Buy 5 cases</button>
+              <span>{status.subscribed ? "Pro" : `${left} ${left === 1 ? "case" : "cases"} left`}</span>
+              {!status.subscribed && <button type="button" disabled={busy} onClick={() => go("/api/billing/checkout")}>Subscribe, $12/month</button>}
+              {status.hasCustomer && <button type="button" disabled={busy} onClick={() => go("/api/billing/portal")}>Manage</button>}
             </>
           )}
-          {status.hasCustomer && <button type="button" disabled={busy} onClick={() => go("/api/billing/portal")}>Manage</button>}
           <UserButton />
         </>
       )}

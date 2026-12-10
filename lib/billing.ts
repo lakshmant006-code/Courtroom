@@ -69,5 +69,5 @@ export async function reserveCase(): Promise<{ denied: NextResponse } | { refund
     await writeBilling(userId, { credits: credits - 1 });
     return { refund: async () => writeBilling(userId, { credits: ((await readBilling(userId)).credits ?? 0) + 1 }) };
   }
-  return { denied: NextResponse.json({ error: "You've used your free cases. Subscribe or buy a case pack at the top of the page." }, { status: 402 }) };
+  return { denied: NextResponse.json({ error: "You've used your free cases. Subscribe for $12 a month with the button at the bottom of the page." }, { status: 402 }) };
 }

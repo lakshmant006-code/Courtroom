@@ -2,7 +2,7 @@
 
 A QuizAI "case room": argue a fictional case before an AI judge and defense lawyer, staged in a live three.js courtroom built from a Blender model. Debate and trial modes, evidence, objections ruled with Federal Rules of Evidence text, and replay.
 
-Cases are generated with Claude; everything else (judge, defense, objections) runs on a local Ollama model. Optional ElevenLabs voices for the judge and defense lawyer.
+Cases are written with Claude, and the judge, defense lawyer and witnesses answer through Claude Haiku. Optional ElevenLabs voices for the judge and defense lawyer.
 
 ## Run
 

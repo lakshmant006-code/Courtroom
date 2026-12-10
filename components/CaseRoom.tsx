@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CaseFeedback, CaseFile, DebateTurn, Evidence, TrialEvent, Witness } from "@/lib/caseFile";
+import { witnessGender } from "@/lib/caseFile";
 import { GlassTabs, LensPress } from "@/components/GlassTabs";
 import { GlassSelect } from "@/components/GlassSelect";
 import { EvidenceViewer } from "@/components/EvidenceViewer";
@@ -24,13 +25,25 @@ const PRESSABLE = ".cr-page button.cr-glass, .cr-page a.cr-glass, .cr-page .cr-s
 type Blueprint = { id: string; title: string; category: string };
 type ActionNote = { id: string; text: string; done: boolean };
 type Saved = { file: CaseFile; turns: DebateTurn[]; actions: ActionNote[]; notes: string; feedback: CaseFeedback | null; at: number; trial?: TrialEvent[] };
-type Shot = "wide" | "you" | "defense" | "judge";
+type Shot = "wide" | "you" | "defense" | "judge" | "witness";
+
+// public/scenes/standing.glb: people 0 and 2 are women, 1 and 3 are men.
+const MODELS = { woman: [0, 2], man: [1, 3], any: [0, 1, 2, 3] };
+/** The courtroom model for a witness: matches woman or man, and varies between witnesses of a kind. */
+function modelFor(file: CaseFile, id: string): number {
+  const all = file.witnesses ?? [];
+  const kinds = all.map((w) => witnessGender(w, file) ?? "any");
+  const at = Math.max(0, all.findIndex((w) => w.id === id));
+  const pool = MODELS[kinds[at] ?? "any"];
+  return pool[kinds.slice(0, at).filter((k) => k === kinds[at]).length % pool.length];
+}
 
 const SHOTS: Record<Shot, { src: string; alt: string; who: string }> = {
   wide: { src: "/court/wide.jpg", alt: "The courtroom from the gallery", who: "Courtroom" },
   you: { src: "/court/you.jpg", alt: "Your view from counsel table: the defense lawyer and the judge", who: "You, counsel" },
   defense: { src: "/court/defense.jpg", alt: "The defense lawyer standing in the well", who: "Defense counsel" },
   judge: { src: "/court/judge.jpg", alt: "The judge at the bench", who: "The Court" },
+  witness: { src: "/court/wide.jpg", alt: "The witness stand", who: "Witness" },
 };
 
 const STORE = "octopus:case-room";
@@ -395,7 +408,8 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
     hush();
     push({ kind: "call", who: "you", witness: w.id, text: `${w.name}, ${w.role}` });
     setStand({ witness: w.id, by: "you", exam: examFor(w, "you") });
-    setMode("trial"); setLastRuling(null); setShot("wide");
+    setMode("trial"); setLastRuling(null); setShot("witness");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function answer(w: Witness, exam: ExamType, question: string, by: "you" | "defense") {
@@ -403,7 +417,7 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
     const r = await court({ mode: "answer", witness: w.id, exam, question, by, history: qaFor(trialRef.current, w.id) });
     const said = String(r.answer ?? "");
     push({ kind: "answer", who: w.id, witness: w.id, text: said });
-    setShot("wide");
+    setShot("witness");
     speak(said, "witness", true);
   }
 
@@ -491,16 +505,27 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
     if (!onStand || stand?.by !== "you") return;
     push({ kind: "evidence", who: "you", witness: onStand.id, exhibit: e.id, text: `${e.id}, ${e.title}` });
     setDraft((d) => d || `I'm showing you ${e.id}, ${e.title}. `);
+    setShot("witness");
   }
 
   // Ticking an action sends its letters rising into the symbol behind the judge.
   const [flight, setFlight] = useState<Flight | null>(null);
-  const sigilText = actions.filter((a) => a.done && a.id !== flight?.id).map((a) => a.text).join(" ");
+  // Each action keeps its own symbol, chosen by its place in the list.
+  const sigils = actions.map((a, i) => ({ id: a.id, done: a.done, kind: i % 5, text: a.text })).filter((a) => a.done && a.id !== flight?.id);
+  // On a phone the actions live in a drawer, opened from the button at the top right.
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!menu) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [menu]);
   const toggleAction = (a: ActionNote, row: HTMLElement | null) => {
+    if (menu && !a.done) { window.scrollTo(0, 0); setMenu(false); } // clear the way so the letters can be seen
     setActions((cur) => cur.map((x) => (x.id === a.id ? { ...x, done: !x.done } : x)));
     if (a.done || !row || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setFlight(null); return; }
     const words = row.querySelector<HTMLElement>(".cr-strike");
-    const letters = words && readLetters(words, a.id);
+    const letters = words && readLetters(words, a.id, actions.findIndex((x) => x.id === a.id) % 5);
     if (!letters) return;
     setFlight(letters);
     setShot("wide"); // the view that shows the judge head on
@@ -550,7 +575,8 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img key={k} src={SHOTS[k].src} alt={shot === k ? SHOTS[k].alt : ""} aria-hidden={shot !== k} className={`cr-shot${shot === k ? " on" : ""}`} />
           ))}
-          <CourtroomScene shot={shot} speaking={onAir} night={night} sigil={sigilText} />
+          <CourtroomScene shot={shot} speaking={onAir} night={night} sigils={sigils}
+            witness={file && stand ? modelFor(file, stand.witness) : null} evidence={Boolean(file && viewer)} />
           <div className="cr-haze" />
         </div>
       </div>
@@ -563,7 +589,7 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
         {file && (
           <nav className="cr-cams">
             <GlassTabs label="Courtroom cameras" value={shot} onChange={(id) => setShot(id as Shot)}
-              options={(Object.keys(SHOTS) as Shot[]).map((k) => ({ id: k, label: SHOTS[k].who }))} />
+              options={(Object.keys(SHOTS) as Shot[]).filter((k) => k !== "witness" || stand || shot === "witness").map((k) => ({ id: k, label: SHOTS[k].who }))} />
           </nav>
         )}
       </header>
@@ -643,7 +669,7 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
               </label>
               <div className="cr-wide cr-row">
                 <button type="submit" className="cr-pill cr-glass cr-strong" disabled={Boolean(busy)}>{busy || "Generate case"}</button>
-                <span className="cr-hint">A fictional case for practice, not legal advice. Writing the case uses Claude. The debate and the ruling run on this computer. Your video stays on this device.</span>
+                <span className="cr-hint">A fictional case for practice, not legal advice. The case and everyone in the courtroom are played by Claude. Your video stays on this device.</span>
               </div>
               {error && <p role="alert" className="cr-error cr-wide cr-glide">{error}</p>}
             </form>
@@ -683,7 +709,11 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
       <style>{CSS}</style>
       {top}
       {extras}
-      <div className="cr-grid">
+      <button type="button" className="cr-burger" aria-label="Actions" aria-expanded={menu} aria-controls="cr-acts" onClick={() => setMenu(true)}>
+        <i /><i /><i />
+        {actions.some((a) => !a.done) && <b>{actions.filter((a) => !a.done).length}</b>}
+      </button>
+      <div className={`cr-grid${menu ? " menu-open" : ""}`}>
         <section className="cr-panel cr-file" aria-label="Case file">
           <button type="button" className="cr-link" onClick={() => { stopCamera(); hush(); setFile(null); setShot("wide"); setRecent(Object.values(readStore()).sort((a, b) => b.at - a.at)); }}>← All cases</button>
           <h2>{file.title}</h2>
@@ -888,7 +918,9 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
         </div>
 
         <div className="cr-right">
-          <section className="cr-panel cr-side" aria-label="Actions">
+          {menu && <div className="cr-scrim" aria-hidden onClick={() => setMenu(false)} />}
+          <section id="cr-acts" className={`cr-panel cr-side cr-acts${menu ? " open" : ""}`} aria-label="Actions">
+            <button type="button" className="cr-close" aria-label="Close actions" onClick={() => setMenu(false)}>×</button>
             <h3 className="cr-panel-title">Actions</h3>
             <ul className="cr-actions">
               {actions.map((a) => (
@@ -1150,7 +1182,27 @@ const CSS = `
     .cr-middle{ grid-column:1 / -1; grid-row:1; }
     .cr-file{ height:auto; max-height:596px; }
   }
+  /* nothing may push the page sideways */
+  .cr-page{ overflow-x:clip; }
+  html, body{ overflow-x:hidden; overscroll-behavior-x:none; }
+
+  .cr-burger, .cr-scrim, .cr-close{ display:none; }
+
   @media (max-width: 760px){
+    html, body{ width:100%; max-width:100%; touch-action:pan-y pinch-zoom; }
+    .cr-title{ padding-right:52px; box-sizing:border-box; }
+    .cr-burger{ display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; position:fixed; top:14px; right:12px; z-index:59; width:42px; height:42px; padding:0; border-radius:50%; border:1px solid rgba(0,0,0,.08); background:rgba(255,255,255,.85); backdrop-filter:blur(12px); cursor:pointer; }
+    .cr-burger i{ display:block; width:18px; height:2px; border-radius:2px; background:#1b1b1b; }
+    .cr-burger b{ position:absolute; top:-3px; right:-3px; min-width:17px; height:17px; border-radius:9px; background:#1b1b1b; color:#fff; font-size:10px; line-height:17px; font-weight:500; }
+    .cr-grid.menu-open{ z-index:80; }
+    .cr-scrim{ display:block; position:fixed; inset:0; z-index:69; background:rgba(0,0,0,.35); touch-action:none; }
+    .cr-acts{ position:fixed !important; top:0; right:0; bottom:0; z-index:70; width:min(320px, 86vw); height:auto !important; margin:0 !important; box-sizing:border-box; border-radius:18px 0 0 18px !important; background:#f4f4f3 !important; overscroll-behavior:contain; transform:translateX(105%); visibility:hidden; transition:transform 260ms ease, visibility 0s 260ms; }
+    .cr-acts.open{ transform:none; visibility:visible; transition:transform 260ms ease; }
+    .cr-close{ display:block; position:absolute; top:10px; right:12px; width:34px; height:34px; border:none; background:none; font-size:22px; color:inherit; cursor:pointer; }
+    .cr-page.night .cr-burger{ background:rgba(30,33,42,.85); border-color:rgba(255,255,255,.14); }
+    .cr-page.night .cr-burger i{ background:#f2efe8; }
+    .cr-page.night .cr-burger b{ background:#f2efe8; color:#12141a; }
+    .cr-page.night .cr-acts{ background:#181b23 !important; }
     .cr-grid{ grid-template-columns:minmax(0, 1fr); margin-left:20px; }
     .cr-setup-grid{ margin-left:20px; }
     .cr-form{ grid-template-columns:1fr; }
