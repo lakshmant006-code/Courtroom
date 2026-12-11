@@ -104,7 +104,7 @@ export function EvidenceViewer({ file, open, onOpen, onShow, witnessName }: Prop
 
 const CSS = `
   .ev-dialog{ width:min(1120px, calc(100vw - 48px)); height:min(720px, calc(100vh - 48px)); max-width:none; max-height:none; padding:0; border:1px solid rgba(255,255,255,0.95); border-radius:16px;
-    background:linear-gradient(175deg, rgba(246,237,221,0.96), rgba(233,212,178,0.96)); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); box-shadow:0 24px 60px rgba(0,0,0,0.22); color:#000; font-family:inherit; overflow:hidden; }
+    background:rgba(246,246,245,0.94); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); box-shadow:0 24px 60px rgba(0,0,0,0.22); color:#000; font-family:inherit; overflow:hidden; }
   .ev-dialog[open]{ transform-origin:50% 0; animation:ev-in 460ms cubic-bezier(.22,1,.36,1) both; }
   /* while the folder is on show there is no panel around it */
   .ev-dialog.tied{ background:transparent; border-color:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
@@ -113,11 +113,11 @@ const CSS = `
   @keyframes ev-in{ 0%{ opacity:0; transform:translateY(-10px) scale(0.98, 0.9); filter:blur(6px); } 55%{ opacity:1; filter:blur(0); } 100%{ opacity:1; transform:none; filter:none; } }
   @keyframes ev-fade{ from{ opacity:0 } to{ opacity:1 } }
   .ev-shell{ display:grid; grid-template-columns:250px minmax(0,1fr); height:100%; }
-  .ev-list{ display:flex; flex-direction:column; gap:4px; padding:14px 10px; border-right:1px solid rgba(90,44,23,0.16); overflow:auto; }
+  .ev-list{ display:flex; flex-direction:column; gap:4px; padding:14px 10px; border-right:1px solid rgba(0,0,0,0.06); overflow:auto; }
   /* the exhibit tabs slide out from the side, one after another */
   .ev-list button{ flex:none; display:grid; grid-template-columns:34px minmax(0,1fr); column-gap:9px; row-gap:2px; align-content:center; text-align:left; border:none; border-radius:10px; padding:9px 10px; background:rgba(255,255,255,0.55); cursor:pointer; font:inherit; color:#1b1b1b;
     transition:transform 260ms cubic-bezier(.22,1,.36,1), background 160ms ease; animation:ev-tab 620ms cubic-bezier(.2,1.25,.35,1) backwards; animation-delay:calc(var(--i, 0) * 90ms); }
-  .ev-list button i{ grid-row:span 2; align-self:center; display:grid; place-items:center; height:34px; border-radius:7px; background:linear-gradient(180deg, #8a4620 0%, #b8672f 55%, #d9995a 100%); font-style:normal; font-size:11px; font-weight:700; color:#fff3dc; }
+  .ev-list button i{ grid-row:span 2; align-self:center; display:grid; place-items:center; height:34px; border-radius:7px; background:rgba(0,0,0,0.06); font-style:normal; font-size:11px; font-weight:700; color:#4c4c4c; }
   .ev-list button b{ font-size:12px; font-weight:700; }
   .ev-list button span{ font-size:11px; color:#625e5b; }
   .ev-list button:hover{ background:#fff; transform:translateX(4px); }
@@ -130,16 +130,16 @@ const CSS = `
   .ev-close{ flex:none; width:32px; height:32px; border-radius:16px; border:1px solid rgba(255,255,255,0.95); background:rgba(255,255,255,0.6); font-size:18px; line-height:1; cursor:pointer; color:#4c4c4c; }
   .ev-scene{ flex:1; min-height:340px; }
   /* each exhibit comes up as its own page, marked with its number */
-  .ev-paper{ position:relative; flex:none; animation:ev-page 640ms cubic-bezier(.2,1.15,.35,1) 140ms backwards; transform-origin:50% 100%; background:#fbf4e4; border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,0.08); padding:28px 34px; font-family:Georgia, 'Times New Roman', serif; font-size:13px; line-height:1.55; color:#1b1b1b; }
-  .ev-paper:not(.caption){ margin:4px 8px 8px 0; min-height:300px; box-shadow:0 3px 14px rgba(0,0,0,0.14), 5px 5px 0 -1px #f1e3c4, 5px 5px 8px rgba(58,28,12,0.16), 0 0 0 1px rgba(0,0,0,0.03); }
-  .ev-tag{ display:flex; align-items:center; gap:10px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid rgba(90,44,23,0.2); font-family:inherit; font-size:11px; color:#625e5b; }
-  .ev-tag b{ padding:5px 11px; border-radius:6px; background:#8a4620; color:#fff3dc; font-size:12px; letter-spacing:.02em; }
+  .ev-paper{ position:relative; flex:none; animation:ev-page 640ms cubic-bezier(.2,1.15,.35,1) 140ms backwards; transform-origin:50% 100%; background:#fff; border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,0.08); padding:28px 34px; font-family:Georgia, 'Times New Roman', serif; font-size:13px; line-height:1.55; color:#1b1b1b; }
+  .ev-paper:not(.caption){ margin:4px 8px 8px 0; min-height:300px; box-shadow:0 3px 14px rgba(0,0,0,0.14), 5px 5px 0 -1px #fff, 5px 5px 8px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.03); }
+  .ev-tag{ display:flex; align-items:center; gap:10px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid rgba(0,0,0,0.1); font-family:inherit; font-size:11px; color:#625e5b; }
+  .ev-tag b{ padding:5px 11px; border-radius:6px; background:rgba(0,0,0,0.06); color:#1b1b1b; font-size:12px; letter-spacing:.02em; }
   .ev-paper.caption .ev-tag{ margin-bottom:8px; padding-bottom:8px; }
   @keyframes ev-page{ from{ opacity:0; transform:translateY(70px) rotate(-3.5deg) scale(.93); } }
   .ev-paper p{ margin:0 0 6px; white-space:pre-wrap; }
   .ev-paper.email{ font-family:inherit; }
   .ev-paper.record{ font-family:ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size:12px; }
-  .ev-paper.caption{ padding:14px 18px; font-family:inherit; font-size:12px; box-shadow:none; background:rgba(251,244,228,0.8); }
+  .ev-paper.caption{ padding:14px 18px; font-family:inherit; font-size:12px; box-shadow:none; background:rgba(255,255,255,0.6); }
   .ev-paper.caption h3{ margin:0 0 4px; font-size:12px; }
   .ev-foot{ display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:11px; color:#625e5b; flex-wrap:wrap; }
   .ev-dialog:focus, .ev-dialog:focus-visible{ outline:none; }
