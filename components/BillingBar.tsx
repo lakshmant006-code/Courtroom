@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { SignInButton, UserButton } from "@clerk/nextjs";
+import { SignInButton, UserButton, useAuth } from "@clerk/nextjs";
 
 type Status = { signedIn?: boolean; subscribed?: boolean; freeLeft?: number; credits?: number; hasCustomer?: boolean };
 
@@ -25,6 +25,14 @@ export function BillingBar() {
     const later = paid ? window.setTimeout(load, 4000) : 0;
     return () => { window.removeEventListener("billing:changed", load); window.clearTimeout(later); };
   }, [load]);
+
+  // Signing in or out changes the plan shown here and the list of saved cases.
+  const { isSignedIn } = useAuth();
+  useEffect(() => {
+    if (isSignedIn === undefined) return;
+    load();
+    window.dispatchEvent(new Event("account:changed"));
+  }, [isSignedIn, load]);
 
   // The count shows for a few seconds on arrival and whenever it changes, then gets out of the way.
   // Pointing at the account picture brings it back.

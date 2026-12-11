@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import type { CaseFeedback, CaseFile, DebateTurn, Evidence, TrialEvent, Witness } from "@/lib/caseFile";
 import { witnessGender } from "@/lib/caseFile";
 import { GlassTabs, LensPress } from "@/components/GlassTabs";
@@ -8,6 +8,7 @@ import { GlassSelect } from "@/components/GlassSelect";
 import { EvidenceViewer } from "@/components/EvidenceViewer";
 import { CourtroomScene } from "@/components/CourtroomScene";
 import { ChainSigil, SigilButton, readLetters, type Flight } from "@/components/ChainSigil";
+import { accountCases, flushCases, keepCase, mergeCases } from "@/lib/accountCases";
 import { GROUNDS, defenseWouldObject, ground as groundById, groundFromWords, isObjection, type ExamType } from "@/lib/evidence";
 import { examFor, qaFor, review, trialText } from "@/lib/trial";
 
@@ -127,20 +128,38 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
   const [step, setStep] = useState(-1);
   const objectRef = useRef<(g: string, words?: string) => void>(() => {});
 
+  // Recent cases come from this browser and, when signed in, from the account.
+  const accountRef = useRef<Saved[]>([]);
+  const loadCases = useCallback(async () => {
+    const show = () => setRecent(mergeCases(Object.values(readStore()), accountRef.current));
+    show();
+    const list = await accountCases<Saved>();
+    if (list) { accountRef.current = list; show(); }
+  }, []);
+  useEffect(() => {
+    const hidden = () => { if (document.visibilityState === "hidden") flushCases(); };
+    window.addEventListener("account:changed", loadCases);
+    document.addEventListener("visibilitychange", hidden);
+    return () => { window.removeEventListener("account:changed", loadCases); document.removeEventListener("visibilitychange", hidden); };
+  }, [loadCases]);
+
   useEffect(() => {
     const t = window.setTimeout(() => {
-      setRecent(Object.values(readStore()).sort((a, b) => b.at - a.at));
+      void loadCases();
       const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
       setCanListen(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
     }, 0);
     return () => window.clearTimeout(t);
-  }, []);
+  }, [loadCases]);
 
   useEffect(() => {
     if (!file) return;
+    const saved: Saved = { file, turns, actions, notes, feedback, trial, at: Date.now() };
     const all = readStore();
-    all[file.id] = { file, turns, actions, notes, feedback, trial, at: Date.now() };
+    all[file.id] = saved;
     writeStore(all);
+    accountRef.current = mergeCases([saved], accountRef.current);
+    keepCase(saved);
   }, [file, turns, actions, notes, feedback, trial]);
 
   useEffect(() => { transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight, behavior: "smooth" }); }, [turns, trial, mode]);
@@ -718,7 +737,7 @@ export function CaseRoom({ blueprints }: { blueprints: Blueprint[] }) {
       </button>
       <div className={`cr-grid${menu ? " menu-open" : ""}`}>
         <section className="cr-panel cr-file" aria-label="Case file">
-          <button type="button" className="cr-link" onClick={() => { stopCamera(); hush(); setFile(null); setShot("wide"); setRecent(Object.values(readStore()).sort((a, b) => b.at - a.at)); }}>← All cases</button>
+          <button type="button" className="cr-link" onClick={() => { stopCamera(); hush(); setFile(null); setShot("wide"); flushCases(); void loadCases(); }}>← All cases</button>
           <h2>{file.title}</h2>
           <p>{file.notice}</p>
           <p>{file.jurisdiction}{file.asOf ? ` · as of ${file.asOf}` : ""} · You: {file.role}</p>
